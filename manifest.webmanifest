@@ -1,6 +1,6 @@
 {
- "name": "Mahabelly Dashboard",
- "short_name": "Mahabelly",
+ "name": "Restaurant Dashboard",
+ "short_name": "Restaurant Dashboard",
  "id": "./",
  "start_url": "./?source=app",
  "scope": "./",
@@ -8,7 +8,7 @@
  "orientation": "any",
  "background_color": "#0B0F14",
  "theme_color": "#0B0F14",
- "description": "Swiggy, Zomato and dine-in sales for every Mahabelly outlet.",
+ "description": "Swiggy, Zomato and dine-in sales for every outlet in one place.",
  "icons": [
   {
    "src": "icons/icon-192.png",
