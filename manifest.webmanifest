@@ -1,6 +1,6 @@
 {
  "name": "Restaurant Dashboard",
- "short_name": "Restaurant Dashboard",
+ "short_name": "Dashboard",
  "id": "./",
  "start_url": "./?source=app",
  "scope": "./",
