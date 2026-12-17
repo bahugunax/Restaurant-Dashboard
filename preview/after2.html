@@ -7557,6 +7557,10 @@ viewLoad();tabMig();thmApply();arfStart();authGate(function(){const SDATA={"swig
 #mn>.ppbar>.sg{display:flex;width:100%;max-width:100%;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
 #mn>.ppbar>.sg::-webkit-scrollbar{display:none}
 #mn>.ppbar>.sg button{flex:1 0 auto;white-space:nowrap}
-#mn>.ppbar>select{flex:1 1 0;min-width:0;max-width:none;box-sizing:border-box}
+#mn>.ppbar>select,#mn>.ppbar>.csw{flex:1 1 0;min-width:0;max-width:none;box-sizing:border-box}
+#mn>.ppbar>.csw{display:grid;grid-template-columns:minmax(0,1fr)}
+#mn>.ppbar>.csw>select{width:100%;min-width:0;max-width:none}
+#mn>.ppbar>.csw>.csb{min-width:0}
+#mn>.ppbar>.csw>.csb>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mn>.ppbar>.mut{flex:1 0 100%;padding-left:2px}
 }</style></body></html>
