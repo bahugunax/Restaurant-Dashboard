@@ -6,7 +6,7 @@ const p=new URLSearchParams(location.search),w=+(p.get('w')||360),h=+(p.get('h')
 const hash=p.get('hash')||'#v='+encodeURIComponent(JSON.stringify({tab:'men',menv:p.get('v')||'items'}));
 const bar=document.getElementById('bar');bar.textContent=f+' at '+w+' px';
 const fr=document.getElementById('f');fr.style.width=w+'px';fr.style.height=h+'px';
-try{localStorage.setItem('welseen','1');localStorage.setItem('theme',th)}catch(e){}
+try{for(const [k,v] of [['welseen',1],['smp:welseen',1],['smp:tips3',false],['smp:smpmin',1],['tips3',false]])localStorage.setItem(k,JSON.stringify(v))}catch(e){}
 fr.src=f+hash;
 fr.onload=()=>{const W=fr.contentWindow,D=fr.contentDocument;
  try{D.documentElement.dataset.theme=th;const s=D.createElement('style');s.textContent='::-webkit-scrollbar{width:0!important;height:0!important}*{scrollbar-width:none!important}';D.head.appendChild(s)}catch(e){}
