@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Phone preview</title>
+<style>body{margin:0;background:#888;font:13px system-ui}#bar{padding:6px 10px;color:#fff}iframe{display:block;border:0;background:#fff;margin:0 10px 10px}</style></head>
+<body><div id="bar"></div><iframe id="f"></iframe>
+<script>
+const p=new URLSearchParams(location.search),w=+(p.get('w')||360),h=+(p.get('h')||800),f=p.get('f')||'before.html',t=p.get('t')||'men',th=p.get('th')||'dark';
+document.getElementById('bar').textContent=f+' at '+w+' x '+h+' px';
+const fr=document.getElementById('f');fr.style.width=w+'px';fr.style.height=h+'px';
+try{localStorage.setItem('welseen','1')}catch(e){}
+fr.src=f+'#'+t;
+fr.onload=()=>{const W=fr.contentWindow,D=fr.contentDocument;try{D.documentElement.dataset.theme=th;}catch(e){}
+ setTimeout(()=>{try{D.querySelectorAll('dialog[open]').forEach(d=>d.close());}catch(e){}
+  const sy=+(p.get('y')||0);if(sy)W.scrollTo(0,sy);
+  const sel=p.get('s');if(sel){const el=D.querySelector(sel);if(el)el.scrollIntoView();}
+  document.getElementById('bar').textContent+=' | page width '+D.documentElement.scrollWidth+' | page height '+D.documentElement.scrollHeight;
+ },2500)};
+</script></body></html>
