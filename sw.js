@@ -1,5 +1,5 @@
 // Always opens the newest version when online; falls back to the last copy when offline.
-const V='20261219-1500-satbuild',C='mb-'+V;
+const V='20261219-1530-tabfix',C='mb-'+V;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;   // data from Google is never touched
