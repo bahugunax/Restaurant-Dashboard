@@ -1,7 +1,7 @@
 // Always opens the newest version when online; falls back to the last copy when offline.
 // 20 Dec 2026: a navigation request can't be re-fetched with options (it threw, so the app always fell back to its
 // stored copy and missed updates). It is now fetched by its address, and the stored copy skips the browser cache.
-const V='20261222-2142-569ed26',C='mb-'+V;
+const V='20261222-2151-94a612b',C='mb-'+V;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.add(new Request('./',{cache:'reload'}))).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
