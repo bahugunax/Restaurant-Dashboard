@@ -3685,7 +3685,7 @@ function ktShow(t){const st={};for(const r of t.tBodies[0].rows){const b=r.query
 function ktSet(b){const r=b.closest('tr'),o=b.getAttribute('aria-expanded')!='true';b.setAttribute('aria-expanded',o);V.kto=Object.assign({},V.kto,{[r.dataset.kt]:o?1:0});ktShow(b.closest('table'))}
 function ktAll(b){const t=b.closest('.kttop').parentElement.querySelector(`table[data-ktt="${b.dataset.kta}"]`),B=[...t.querySelectorAll('button.ktb')],o=B.some(x=>x.getAttribute('aria-expanded')!='true');V.kto=Object.assign({},V.kto);for(const x of B){x.setAttribute('aria-expanded',o);V.kto[x.closest('tr').dataset.kt]=o?1:0}b.textContent=o?'Close all':'Open all';ktShow(t)}
 // rows {k, p, ...} of outlets on platforms as kitchens of brands of platforms: [{n, L, B:[{b, L}]}]
-function ktGroup(L){const m=new Map();for(const r of L){const n=kitOf(r.k),b=brandOf(r.k);if(!m.has(n))m.set(n,{n,L:[],B:new Map()});const g=m.get(n);g.L.push(r);if(!g.B.has(b))g.B.set(b,{b,L:[]});g.B.get(b).L.push(r)}return[...m.values()].map(g=>({n:g.n,L:g.L,B:[...g.B.values()]}))}
+function ktGroup(L){const m=new Map();for(const r of L){const n=kitOf(r.k),b=r.kb||brandOf(r.k);if(!m.has(n))m.set(n,{n,L:[],B:new Map()});const g=m.get(n);g.L.push(r);if(!g.B.has(b))g.B.set(b,{b,L:[]});g.B.get(b).L.push(r)}return[...m.values()].map(g=>({n:g.n,L:g.L,B:[...g.B.values()]}))}
 
 // the Excel reader, fetched the first time a file needs it
 let XLSXP=null;function xlsxLib(){if(typeof XLSX!='undefined')return Promise.resolve();return XLSXP=XLSXP||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok();s.onerror=()=>{XLSXP=null;s.remove();no(Error('the Excel reader could not load. Check your connection and try again, or upload a CSV file'))};document.head.appendChild(s)})}
@@ -8868,7 +8868,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?dd56f3f1"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?4ccb2b85"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -9928,6 +9928,13 @@ body.v3 #mn .gfr[aria-pressed=true]{background:var(--bline2);border-color:var(--
 @media(max-width:700px){.oahl{grid-template-columns:1fr 1fr}.oahl>button{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px}}
 .oapg .oact{margin-left:0;margin-right:0}.oapg .oahl>button>strong{justify-self:start;text-align:left}
 @media(min-width:1181px){.oafl:has(>.oapt>#u9-mko) .mkg{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:12px}.oafl:has(>.oapt>#u9-mko) .mkg>*{grid-column:span 2;min-height:0}.oafl:has(>.oapt>#u9-mko) .mkg>:nth-child(-n+2){grid-column:span 3}.oafl:has(>.oapt>#u9-mko) .mkt b{white-space:nowrap}}
+
+/* Ad spend by kitchen, brand and platform (.ktt) */
+.ktt .mkob{min-width:120px;grid-template-columns:minmax(0,1fr) 56px}.ktt .mkob2{width:38%}.ktt td small{display:block;font-size:12px;color:var(--t3mut);line-height:1.35}
+@media(max-width:700px){.ktt .mkob{min-width:0;grid-template-columns:auto;justify-content:end}.ktt .mkob>span{display:none}.ktt .mkob2{width:auto}}
+/* room for the scrollbar, so it never lies over the figures (owner, 29 Dec 2026) */
+@media(min-width:1181px){.oawd .oadt2,.oawd .oafl,.oawd .oacl,.oawd .oasor>.oasc:last-child,.oawd .oafl:has(>.oapt>#u9-mk)>.oapt,.oawd .oafl:has(>.oapt>#fz-g)>.oapt{padding-right:14px}.oawd .oafl:has(>.oapt>#u9-mk),.oawd .oafl:has(>.oapt>#fz-g){padding-right:0}}
+body.v3 #mn .t3scroll:has(>.ktt){max-height:none!important}
 </style><script id="mkt2js">// mkt2.js — Marketing page, redesigned in the bento style of the login screen and the redesigned pages:
 // a row of pastel number tiles up top, then spend, outlets, campaigns, reviews, Google Business Profile and Instagram.
 // Same data as Duet's page (mkAds, mkManual, mkReviews, adsSpend, the GBP Raw / IG Raw tabs); only the layout is new.
@@ -9972,13 +9979,14 @@ mkPage=function(){const tabs=['Olly_Reviews','Ads_Google','Ads_Meta','Campaign_M
  </div><p class="t3sub">${msRange(ds)}. Only Zomato and Swiggy ads report the orders they bring. Google, Meta and Instagram report views and clicks, so read them beside sales as a pattern, not a measured return.${ctNote()}${mkBr()&&V.outlet!='all'?' Instagram figures are for the whole brand.':''}</p>`;
  // ---- by outlet: one row each, ads % of sales as the bar ----
  const gm=G.concat(Mt),gW2={},gFor=t=>sm(gm.filter(r=>r.tg).map(r=>r.sp0*((gW2[ctId(r.id,r.nm)]??=ctW(r.tg,ds))[t]||0)))||0;
- const orows=omF().map(([k,l])=>{const fl=flK(k),z=pl.includes('zomato')?adsSpend('zomato',ds,fl)||0:0,s=pl.includes('swiggy')?adsSpend('swiggy',ds,fl)||0:0,ns=sm(pl.map(p=>T(p,FID.s,ds,fl)))||0,o=FID.o?sm(pl.map(p=>T(p,FID.o,ds,fl)))||0:null;const g=chn()=='dine'?0:gFor('del:'+k);return{l,z,s,g,ns,o,t:z+s+g,pc:pc3(z+s+g,ns)}}).concat((ctGroups().find(g=>g.w=='dine:*')||{o:[]}).o.filter(ctOn).map(t=>{const g=gFor(t),ns=ctSales(t,ds);return{l:'Dine-in · '+ctName(t.slice(5)),z:0,s:0,g,ns,o:null,t:g,pc:pc3(g,ns)}}).filter(r=>r.g)).filter(r=>r.ns||r.t).sort((a,b)=>(b.pc||0)-(a.pc||0));
- const pmx=Math.max(8,...orows.map(r=>r.pc||0));
+ // owner, 29 Dec 2026: kitchen, then brand, then platform. x: P = each platform's ads, sales and orders, g = Google and Meta, s = sales, o = orders
+ const okr=omF().map(([k])=>{const fl=flK(k),x={k,P:{},g:chn()=='dine'?0:gFor('del:'+k),s:0,o:0};for(const p of pl){const a=adsSpend(p,ds,fl)||0,s=T(p,FID.s,ds,fl)||0,o=(FID.o?T(p,FID.o,ds,fl):0)||0;x.P[p]={a,s,o};x.s+=s;x.o+=o}return x}).concat((ctGroups().find(g=>g.w=='dine:*')||{o:[]}).o.filter(ctOn).map(t=>({k:t.slice(5),kb:DBRK,P:{},g:gFor(t),s:ctSales(t,ds),o:0}))).filter(r=>r.s||r.g||Object.values(r.P).some(q=>q.a));
+ const otot=R=>{const P={};let s=0,o=0,g=0;for(const r of R){s+=r.s;o+=r.o;g+=r.g;for(const p in r.P){const q=P[p]=P[p]||{a:0,s:0,o:0};for(const f in q)q[f]+=r.P[p][f]}}const a=g+(sm(Object.values(P).map(q=>q.a))||0);return{P,s,o,g,a,pc:pc3(a,s)}},kg=ktGroup(okr).map(g=>Object.assign(g,{x:otot(g.L),B:g.B.map(b=>Object.assign(b,{x:otot(b.L)}))})),osrt=(a,b)=>(b.x.pc||0)-(a.x.pc||0),pmx=Math.max(8,...kg.flatMap(g=>[g.x.pc||0,...g.B.flatMap(b=>[b.x.pc||0,...Object.values(b.x.P).map(q=>pc3(q.a,q.s)||0)])]));
  const unsplit=sm(gm.filter(r=>!r.tg).map(r=>r.sp))||0;
- const otab=orows.length?`<div class="mkol"><div class="mkor mkoh"><span>Outlet</span><span>Ad spend as a share of sales</span><div class="mkos"><span><i style="background:var(--zo)"></i>Zomato</span><span><i style="background:var(--sw)"></i>Swiggy</span><span><i style="background:${MKC.meta}"></i>Google, Meta</span></div></div>${orows.map(r=>{const lv=r.pc==null?'':r.pc>8?'bad':r.pc>4?'mid':'ok';return`<div class="mkor"><div class="mkon"><b>${esc(r.l)}</b><small>Sales ${money(r.ns)}${r.o!=null?' · '+n3(r.o)+' orders':''}</small></div>
-  <div class="mkob"><span class="mkbar"><i class="${lv}" style="width:${Math.min(100,(r.pc||0)/pmx*100).toFixed(1)}%"></i><em style="left:${(4/pmx*100).toFixed(1)}%"></em><em style="left:${(8/pmx*100).toFixed(1)}%"></em></span><b class="${lv}">${pctf(r.pc)}</b></div>
-  <div class="mkos">${[['var(--zo)',r.z,'Zomato'],['var(--sw)',r.s,'Swiggy'],[MKC.meta,r.g,'Google and Meta']].map(([c,v,n])=>`<span${v?'':' class="z"'} aria-label="${n} ${v?money(Math.round(v)):'none'}"><i style="background:${c}"></i>${v?money(Math.round(v)):'–'}</span>`).join('')}</div></div>`}).join('')}</div>
-  <p class="t3sub">The bar is ad spend as a share of each outlet's sales: Zomato, Swiggy, and the Google and Meta campaigns you gave to that outlet. The marks are at 4% and 8%.${gm.length?` Google and Meta: ${money(sm(gm.map(r=>r.sp))||0)} in these dates${unsplit?`, of which ${money(unsplit)} has no outlet chosen yet, so it is not in the bars`:''}.`:''}</p>`:'<p class="t3empty">No outlet sales or ad spend in these dates.</p>';
+ const ocell=(a,s,o)=>{const pc=s?pc3(a,s):null,lv=pc==null?'':pc>8?'bad':pc>4?'mid':'ok';return`<td class="t3num mkob2"><div class="mkob">${pc==null?'<span></span>':`<span class="mkbar"><i class="${lv}" style="width:${Math.min(100,pc/pmx*100).toFixed(1)}%"></i><em style="left:${(4/pmx*100).toFixed(1)}%"></em><em style="left:${(8/pmx*100).toFixed(1)}%"></em></span>`}<b class="${lv}">${pc==null?'—':pctf(pc)}</b></div></td><td class="t3num">${a?money(Math.round(a)):'—'}</td><td class="t3num">${s?money(Math.round(s)):'—'}${o?`<small>${n3(o)} orders</small>`:''}</td>`},obn=b=>b==DBRK?'Dine-in':BRS[b]||b;
+ const orows=kg.sort(osrt).flatMap(g=>[{id:g.n,lv:0,n:g.n,sub:esc(g.B.map(b=>obn(b.b)).join(', ')),td:ocell(g.x.a,g.x.s,g.x.o)},...(chn()=='dine'?[]:g.B.sort(osrt).flatMap(b=>{const id=g.n+'|'+b.b,dn=b.b==DBRK;return[{id,up:g.n,lv:1,n:obn(b.b),solo:g.B.length<2,sub:dn&&b.x.g?'Google and Meta':'',td:ocell(b.x.a,b.x.s,b.x.o)},...(dn?[]:[...Object.entries(b.x.P).filter(([,q])=>q.a||q.s).sort((p,q)=>q[1].a-p[1].a).map(([p,q])=>({id:id+'|'+p,up:id,lv:2,n:NM[p],c:COL[p],td:ocell(q.a,q.s,q.o)})),...(b.x.g?[{id:id+'|g',up:id,lv:2,n:'Google and Meta',c:MKC.meta,td:ocell(b.x.g,0,0)}]:[])])]}))]);
+ const otab=orows.length?`${ktTree('ad',['Kitchen','Share of sales','Ad spend','Sales'],orows)}
+  <p class="t3sub">The bar is ad spend as a share of sales. For a platform it is that platform's ads and sales; a brand or kitchen adds the Google and Meta campaigns you gave to it.${chn()=='all'?' A kitchen includes its dine-in sales.':''} The marks are at 4% and 8%.${gm.length?` Google and Meta: ${money(sm(gm.map(r=>r.sp))||0)} in these dates${unsplit?`, of which ${money(unsplit)} has no outlet chosen yet, so it is not in the bars`:''}.`:''}</p>`:'<p class="t3empty">No outlet sales or ad spend in these dates.</p>';
  // ---- campaigns ----
  const cm={};for(const r of gm){const k=r.src+'|'+(r.id||r.nm);const x=cm[k]=cm[k]||{src:r.src,nm:r.nm,sp:0,clk:0,res:0,rt:r.rt,id:r.id,sp0:0};x.sp0+=r.sp0;x.sp+=r.sp;x.clk+=r.clk;x.res+=r.res}
  const camps=Object.values(cm).sort((a,b)=>b.sp-a.sp);
@@ -12025,7 +12033,7 @@ const JNC=[['speed','Speed and availability','del'],['cust','Customers','del'],[
 {const _m=menPage;menPage=function(){if(chn()=='dine')return _m.apply(this,arguments);if(V.menv=='score'){const f=mnInsights;mnInsights=()=>'';try{return _m.apply(this,arguments)}finally{mnInsights=f}}
  const h=_m.apply(this,arguments);if(V.menv&&V.menv!='ov')return h;let n='';try{n=mnInsights()||''}catch(e){console.error(e)}const i=n?h.indexOf('id="ov-p1"'):-1,j=i<0?-1:h.lastIndexOf('<',i);return j<0?h+n:h.slice(0,j)+n+h.slice(j)}}
 </script><script>
-window.APPV='20261228-2306-0f4ea76';
+window.APPV='20261228-2323-5a91fb6';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
