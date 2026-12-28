@@ -1,11 +1,13 @@
-// Always opens the newest version when online; falls back to the last copy when offline.
-// 20 Dec 2026: a navigation request can't be re-fetched with options (it threw, so the app always fell back to its
-// stored copy and missed updates). It is now fetched by its address, and the stored copy skips the browser cache.
-const V='20261228-2254-3b8f49e',C='mb-'+V;
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.add(new Request('./',{cache:'reload'}))).catch(()=>{}).then(()=>self.skipWaiting()))});
+// Opens at once from the copy kept on this device. A new version is fetched in the background and used from the next
+// opening, or as soon as "Update" is pressed (owner, 29 Dec 2026). With no kept copy the page comes from the network.
+// A copy is kept only if it is this very version: for some minutes after publishing, the server can still hand out the old page.
+const V='20261228-2306-0f4ea76',C='mb-'+V,HOME=new URL('./',self.registration.scope).pathname;
+const keep=async r=>{if(!r.ok)return;const t=await r.text();if(t.includes("window.APPV='"+V+"'"))await(await caches.open(C)).put('./',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}))};
+self.addEventListener('install',e=>{e.waitUntil(fetch('./?v='+V,{cache:'reload',credentials:'same-origin'}).then(keep).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;   // data from Google is never touched
  if(/\/(version\.json|manifest\.webmanifest|sw\.js)$/.test(u.pathname))return;   // always fresh from the server
- if(r.mode==='navigate'){e.respondWith((async()=>{try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);const n=await fetch(new Request(r.url,{cache:'no-store',credentials:'same-origin',signal:ctl.signal}));clearTimeout(t);if(n.ok){const c=await caches.open(C);c.put('./',n.clone())}return n}catch(x){return(await caches.match('./'))||Response.error()}})());return}
+ if(r.mode==='navigate'){if(u.pathname!==HOME&&u.pathname!==HOME+'index.html')return;
+  e.respondWith((async()=>{const c=await caches.open(C),m=await c.match('./');if(m)return m;const n=await fetch(new Request(r.url,{cache:'no-store',credentials:'same-origin'}));e.waitUntil(keep(n.clone()).catch(()=>{}));return n})());return}
  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(n=>{if(n.ok){const cp=n.clone();caches.open(C).then(c=>c.put(r,cp))}return n})))});
