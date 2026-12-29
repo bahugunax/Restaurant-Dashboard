@@ -5682,7 +5682,7 @@ const AUTH_URL0='https://script.google.com/macros/s/AKfycbznQBWACtB4maHYqeEDCVqz
 let AUTH=null,AUTHBOOT=null,AUTHMODE='login';
 const authUrl=()=>{try{return(localStorage.getItem('authurl')||AUTH_URL0||'').trim()}catch(e){return AUTH_URL0}};
 const authTok=()=>{try{return localStorage.getItem('authtok')||''}catch(e){return''}};
-const authSetTok=t=>{try{t?localStorage.setItem('authtok',t):(localStorage.removeItem('authtok'),Object.keys(sessionStorage).filter(k=>k.startsWith('ud|')).forEach(k=>sessionStorage.removeItem(k)))}catch(e){}};
+const authSetTok=t=>{try{t?localStorage.setItem('authtok',t):(localStorage.removeItem('authtok'),Object.keys(sessionStorage).filter(k=>k.startsWith('ud|')).forEach(k=>sessionStorage.removeItem(k)))}catch(e){};if(!t&&typeof fkWipe=='function')fkWipe()};
 async function authCall(b){const r=await fetch(authUrl(),{method:'POST',body:JSON.stringify(Object.assign({device:(navigator.userAgent||'').replace(/\s+/g,' ').slice(0,120)},b)),redirect:'follow'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 function authGate(boot){AUTHBOOT=boot;if(!authUrl()){boot();return}document.body.classList.add('authon');authShell();const t=authTok();
 if(!t){authShow('login');return}authBusy('Checking your login…');
@@ -6218,7 +6218,8 @@ function brEnter(u){if(!u)return;AUTH=u;
 // Logging out: forget the login here straight away and tell the server in the background.
 authLogout=function(){const t=authTok(),u=authUrl();authSetTok('');try{authBusy('Logging out…')}catch(e){}
   if(t&&u){try{fetch(u,{method:'POST',body:JSON.stringify({action:'logout',token:t}),keepalive:true,mode:'no-cors'}).catch(()=>{})}catch(e){}}
-  setTimeout(()=>location.reload(),30)};
+  // the finance copy on this device goes first; never held up for more than a second and a half
+  const go=()=>setTimeout(()=>location.reload(),30);Promise.race([typeof fkWipe=='function'?fkWipe():0,new Promise(r=>setTimeout(r,1500))]).then(go,go)};
 
 // ===== Speed: Settings re-rendered every Petpooja row (ppAnn) many times per click. Do that work once per data/settings change. =====
 function pfSig(){const a=Object.assign({},ADJ);delete a.lg;delete a.sv;let v='';for(const p of PS)v+=(D[p]?D[p].rows.length:'-')+':'+((VR[p]||[]).length)+',';
@@ -8909,7 +8910,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?403593c3"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?14982131"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -10555,14 +10556,14 @@ function dhPage(P,all,s,tabs){const X=dhIx();if(!X)return t3sec('po-d','Dishes',
 
 // fin.js (23 Dec 2026) — Finance → Payouts and bank: reads payout files and bank statements in the browser, matches every
 // payout to its Petpooja bill and to the money received, and keeps the records in a private workbook that only the
-// super admin and accountants can open (login script: fin_info, fin_get, fin_put, fin_del). Nothing is kept in this browser.
+// super admin and accountants can open (login script: fin_info, fin_get, fin_put, fin_del). A copy stays on their device until they log out.
 const FNT={Orders:['k','pf','res','id','t','st','kd','items','pack','disc','gst','bill','com','ofee','feegst','tds','g95','ded','add','pay','sd','utr','f'],
  Charges:['k','pf','res','ty','from','to','amt','sd','utr','ref','f'],Payouts:['k','pf','res','from','to','d','utr','n','ord','chg','net','f'],
  Bank:['k','bank','d','amt','ref','src','term','f'],Files:['k','ty','res','from','to','n','tot','said','name','by','at']};
 const FNNUM=new Set(['items','pack','disc','gst','bill','com','ofee','feegst','tds','g95','ded','add','pay','amt','n','ord','chg','net','tot','said']);
 const FNPF={swiggy:'Swiggy',zomato:'Zomato',district:'District',dineout:'Dineout',ownly:'Ownly',eazydiner:'EazyDiner',razorpay:'Razorpay'};
 const FNFT={swiggy:'Swiggy payout annexure',zomato:'Zomato settlement report',district:'District payout report',dineout:'Dineout payout annexure',ownly:'Ownly payout report',eazydiner:'EazyDiner payment advice',razorpay:'Razorpay payments export',hdfc:'HDFC statement',icici:'ICICI statement'};
-const FN={Orders:[],Charges:[],Payouts:[],Bank:[],Files:[],state:'',mode:'',err:'',M:null};let FNQ=null;
+const FN={Orders:[],Charges:[],Payouts:[],Bank:[],Files:[],state:'',mode:'',err:'',M:null,wr:0,wp:0,chk:0};let FNQ=null;
 const fnF=()=>FN.Files.filter(f=>f.ty!='action'&&f.ty!='cash');// notes and statuses share this tab: type “action”
 const fnOk=()=>typeof AUTH=='undefined'||!AUTH||!!(AUTH.fin||AUTH.super);
 const fnRs=v=>(Math.round(+v||0)<0?'−₹':'₹')+n3(Math.abs(Math.round(+v||0)));// whole rupees: this page is for the accounts
@@ -10705,11 +10706,54 @@ function fnRefunds(A){const camp={};for(const l of FN.Charges.concat(A.Charges))
  for(const l of A.Charges){if(l.pf!='zomato'||l.res||!camp[l.ref])continue;l.res=camp[l.ref];const p=A.Payouts.filter(p=>p.f==l.f&&p.res==l.res).sort((x,y)=>dd(l.pd||l.from,x.d)-dd(l.pd||l.from,y.d))[0];if(p){p.chg=fr2(p.chg+l.amt);p.net=fr2(p.net+l.amt);l.utr=p.utr;l.sd=p.d}}}
 const fnObj=(t,r)=>{const o={};FNT[t].forEach((c,i)=>o[c]=FNNUM.has(c)?(r[i]===''||r[i]==null?(c=='said'?'':0):+r[i]):String(r[i]??''));return o},fnRow=(t,o)=>FNT[t].map(c=>o[c]==null?'':o[c]);
 // ---------- the private workbook ----------
-const fnCall=b=>authCall(Object.assign({token:authTok()},typeof isSuper=='function'&&isSuper()&&saOrg()?{org:saOrg().name}:{},b));
-async function fnLoad(quiet){if(FN.state=='busy')return;FN.state='busy';FN.err='';try{if(!authUrl()||!AUTH){FN.mode='mem';FN.state='ok';render();return}const i=await fnCall({action:'fin_info'});
-  if(!i||!i.ok){if(i&&/unknown action/i.test(i.error||'')){FN.mode='old';FN.state='ok'}else{FN.err=(i&&i.error)||'The login service did not answer.';FN.state='err'}render();return}
-  FN.mode='srv';const jobs=[];for(const t in FNT){const n=(i.n||{})[t]||0;FN[t]=[];for(let a=0;a<n;a+=5000)jobs.push([t,a])}
-  const got={};await Promise.all(jobs.map(async([t,a])=>{const r=await sdTry(()=>fnCall({action:'fin_get',tab:t,from:a,n:5000}));if(!r||!r.ok)throw Error((r&&r.error)||'The login service did not answer.');got[t+a]=r.rows}));for(const[t,a]of jobs)for(const r of got[t+a])FN[t].push(fnObj(t,r));fnTidy();FN.state='ok'}catch(e){FN.err=e.message;FN.state='err'}if(!quiet||V.tab=='mon'||V.tab=='tdy')render()}
+// saves are counted, so a check of the workbook that ran at the same time never puts older entries back
+const fnCall0=b=>authCall(Object.assign({token:authTok()},typeof isSuper=='function'&&isSuper()&&saOrg()?{org:saOrg().name}:{},b));
+async function fnCall(b){const w=b.action=='fin_put'||b.action=='fin_del';if(!w)return fnCall0(b);FN.wr++;FN.wp++;try{const r=await fnCall0(b);if(r&&r.ok)fkSoon(b.action=='fin_del'||b.tab!='Files');return r}finally{FN.wr++;FN.wp--}}
+// ---------- the copy on this device (owner, 29 Dec 2026: "keep finance numbers on device to speed up loading process") ----------
+// One copy per login and brand. Finance opens from it, then the workbook is checked in the background and read again only when a file
+// was added or removed, or once a week. It goes when the person logs out, loses Finance, or someone else logs in on this browser.
+const FKT=['Orders','Charges','Payouts','Bank'],FKN=5000,FKW=7*864e5,FK={t:0,full:0,sig:'',at:0,gen:0,off:0,q:Promise.resolve()};
+const fkMine=()=>'fin|'+((AUTH&&AUTH.email)||'')+'|',fkKey=()=>fkMine()+((typeof isSuper=='function'&&isSuper()&&saOrg()?saOrg().name:'')||(AUTH&&AUTH.sheet)||'');
+const fkOk=()=>!FK.off&&FN.state=='ok'&&FN.mode=='srv'&&!!(AUTH&&AUTH.email&&(AUTH.fin||AUTH.super)&&authTok());
+// files loaded and how many records there are: when both are as before, nothing was added or taken out. Notes and cash entries are left out, they are read every time
+const fkSig=(n,F)=>FKT.map(t=>n[t]||0).join()+'#'+F.filter(f=>f.ty!='action'&&f.ty!='cash').map(f=>f.k+'@'+f.at+'@'+f.n).sort().join(';');
+// takes out every finance copy, or every one that `keep` does not say yes to
+async function fkDrop(keep){try{const db=await cdbOpen();await new Promise(res=>{const t=db.transaction('raw','readwrite'),st=t.objectStore('raw'),q=st.openKeyCursor(IDBKeyRange.bound('fin|','fin|\uffff'));q.onsuccess=()=>{const c=q.result;if(!c)return;if(!keep||!keep(c.key))st.delete(c.key);c.continue()};t.oncomplete=res;t.onerror=res;t.onabort=res})}catch(e){}}
+function fkWipe(){FK.off++;clearTimeout(FK.t);FK.t=0;const p=fkDrop();return p.then(()=>FK.q).then(()=>fkDrop()).finally(()=>{FK.off--})}
+function fnForget(){for(const t in FNT)FN[t]=[];FN.M=null;FN.PQ=null;FN.chk=0}
+// written in pieces under a new number; the first record is written last, so a closed tab never leaves half a copy
+function fkSoon(full){if(full){FK.full=1;FK.sig=''}clearTimeout(FK.t);FK.t=setTimeout(()=>{FK.t=0;FK.q=FK.q.then(fkSave).catch(()=>{})},1500)}
+async function fkSave(){if(!fkOk())return;if(FN.wp){fkSoon();return}const key=fkKey(),wr=FN.wr,full=FK.full||!FK.gen,g=full?Date.now()+Math.random():FK.gen,n={},sig=FK.sig,at=FK.at,F=FN.Files.map(x=>fnRow('Files',x)),S={};for(const t of FKT){S[t]=FN[t];n[t]=FN[t].length}
+ if(full)for(const t of FKT)for(let a=0;a<n[t];a+=FKN){if(!fkOk()||fkKey()!=key)return;await cSet(key+'|'+g+'|'+t+'|'+a,{keep:1,a:S[t].slice(a,a+FKN).map(x=>fnRow(t,x))});await new Promise(r=>setTimeout(r,15))}
+ if(!fkOk()||fkKey()!=key)return;if(wr!=FN.wr){fkSoon();return}
+ await cSet(key,{keep:1,v:1,g,n,F,sig,at});FK.gen=g;if(full)FK.full=0;await fkDrop(k=>!k.startsWith(key+'|')||k.startsWith(key+'|'+g+'|'))}
+async function fkRead(){const key=fkKey(),H=await cGet(key);if(!H||H.v!=1)return null;const o={Files:H.F.map(r=>fnObj('Files',r))},J=[];for(const t of FKT){o[t]=[];for(let a=0;a<H.n[t];a+=FKN)J.push([t,a])}
+ const P=await Promise.all(J.map(([t,a])=>cGet(key+'|'+H.g+'|'+t+'|'+a)));for(let i=0;i<J.length;i++){const[t]=J[i];if(!P[i]||!P[i].a)return null;for(const r of P[i].a)o[t].push(fnObj(t,r))}
+ return FKT.every(t=>o[t].length==H.n[t])?{o,H}:null}
+// ---------- reading the workbook ----------
+const fkNo=e=>/super admin and accountants only|log in again|not active|no longer exists|No data sheet is linked/i.test(e||'');
+async function fnTab(t,n){const J=[];for(let a=0;a<n;a+=5000)J.push(a);const P=await Promise.all(J.map(async a=>{const r=await sdTry(()=>fnCall({action:'fin_get',tab:t,from:a,n:5000}));if(!r||!r.ok)throw Error((r&&r.error)||'The login service did not answer.');return r.rows}));return P.flat().map(r=>fnObj(t,r))}
+// a page that is being typed in is drawn again only once the person has left the field
+function fnShow(quiet){const a=document.activeElement;if(quiet==2&&a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!/^(checkbox|radio|button|date|range)$/.test(a.type)){clearTimeout(FK.d);FK.d=setTimeout(()=>fnShow(2),1000);return}if(!quiet||V.tab=='mon'||V.tab=='tdy')render()}
+async function fnLoad(quiet){if(FN.state=='busy')return;FN.state='busy';FN.err='';try{if(!authUrl()||!AUTH){FN.mode='mem';FN.state='ok';render();return}
+  const key=fkKey(),wr=FN.wr,C=AUTH.fin||AUTH.super?await fkRead():null;
+  if(C&&fkKey()==key&&FN.wr==wr){Object.assign(FN,C.o);FN.mode='srv';FK.sig=C.H.sig;FK.at=C.H.at;FK.gen=C.H.g;FK.full=0;fnTidy();FN.state='ok';FN.chk=1;fnShow(quiet);fnCheck();return}
+  await fnFetch(0)}catch(e){FN.err=e.message;FN.state='err'}fnShow(quiet)}
+// have: a copy is already on the page. Files are read first: a save writes them last, so older files never carry a newer mark
+async function fnFetch(have){const wr=FN.wr,i=await fnCall({action:'fin_info'});
+ if(!i||!i.ok){const e=(i&&i.error)||'The login service did not answer.';if(/unknown action/i.test(e)){if(!have){FN.mode='old';FN.state='ok'}return 0}if(fkNo(e)){await fkWipe();fnForget();FN.state='err';FN.err=e;return 1}if(have)throw Error(e);FN.err=e;FN.state='err';return 0}
+ const n=i.n||{},F=await fnTab('Files',n.Files||0),sig=fkSig(n,F),same=have&&FK.sig&&FK.sig==sig&&Date.now()-FK.at<FKW,o={Files:F};
+ if(!same)await Promise.all(FKT.map(async t=>{o[t]=await fnTab(t,n[t]||0)}));
+ if(have&&(FN.wr!=wr||FN.wp))return-1;
+ const ch=!same||JSON.stringify(F)!=JSON.stringify(FN.Files);if(!ch)return 0;
+ Object.assign(FN,o);FN.mode='srv';fnTidy();FN.state='ok';if(!same){FK.sig=FKT.every(t=>o[t].length==(n[t]||0))&&F.length==(n.Files||0)?sig:'';FK.at=Date.now();FK.full=1}fkSoon();return 1}
+async function fnCheck(k){FN.chk=1;const key=fkKey();try{const r=await fnFetch(1);if(!AUTH||fkKey()!=key)return;if(r==-1&&(k||0)<5){setTimeout(()=>fnCheck((k||0)+1),4000);return}FN.chk=r==-1?2:0;if(r==1)fnShow(2);else fkLine()}catch(e){FN.chk=2;fkLine()}}
+const fkTxt=()=>FN.mode!='srv'?'':FN.chk==1?'Opened from the copy on this device. Checking the workbook for anything newer…':FN.chk==2?'Shown from the copy on this device. The workbook could not be checked just now.':'Up to date with the workbook. A copy stays on this device until you log out.';
+function fkLine(){const e=document.getElementById('fkl');if(e)e.textContent=fkTxt()}
+// "Reload everything" reads the finance workbook again too
+{const _l=loadAll;loadAll=async function(){if(FN.state=='ok'&&FN.mode=='srv'&&!FN.wp){await fkDrop();FK.gen=0;FN.state=''}return _l.apply(this,arguments)}}
+if(!authTok())fkWipe();// nobody is logged in here, so nothing stays
+{const _e=authEnter;authEnter=function(u){const r=_e.apply(this,arguments);if(!(u&&u.status=='Active'&&(u.fin||u.super)))fkWipe();else{const m=fkMine();fkDrop(k=>k.startsWith(m))}return r}}
 async function fnSave(R){if(FN.mode!='srv')return;for(const t of['Orders','Charges','Payouts','Bank','Files']){const L=(R[t]||[]).map(x=>fnRow(t,x));for(let a=0;a<L.length;a+=2000){const r=await fnCall({action:'fin_put',tab:t,rows:L.slice(a,a+2000)});if(!r||!r.ok)throw Error((r&&r.error)||'the login service did not answer')}}}
 // ---------- adding files: read, show, then save ----------
 async function fnAdd(files){const L=[...files||[]];if(!L.length)return;FNQ={L:[],busy:1,n:L.length};fnDlg();for(const f of L){const x={name:f.name};FNQ.L.push(x);fnDlg();await new Promise(r=>setTimeout(r,20));try{const r=await fnRead(f);if(r.pack){x.R={};for(const t in FNT)x.R[t]=(r.pack[t]||[]).map(a=>fnObj(t,a));x.ty='Starter file';x.inf=`${n3(x.R.Files.length)} files checked earlier, ${n3(x.R.Orders.length)} orders`;}else{x.r=r;x.R=fnRecs(r,f.name);x.ty=FNFT[r.ty];const o=x.R.Files[0];x.old=FN.Files.some(q=>q.k==o.k);x.inf=(r.n?`${n3(r.n)} payments`:r.O.length?`${n3(r.O.length)} order${r.O.length>1?'s':''}`:`${n3((r.B||[]).length)} receipts`)+`, ${dm(r.from)} to ${dm(r.to)}`;x.who=r.O.length?r.res.split(' ').map(q=>fnName(r.pf,q)).join(', '):'';x.chk=r.said==null?'':Math.abs(r.said-r.tot)<=5?`Total agrees with the file: ₹${n3(Math.round(r.tot))}`:`The file says ₹${n3(Math.round(r.said))}, the orders add up to ₹${n3(Math.round(r.tot))}`;x.bad=r.said!=null&&Math.abs(r.said-r.tot)>5;x.note=r.note}}catch(e){x.err=e.message||'it could not be read'}}
@@ -11169,7 +11213,7 @@ function fcFix(){const g=fnGate('To fix');if(g)return g;if(!fnF().length)return 
  ${ty.map((x,i)=>`<details class="fnb fxk" ${(V.fxk==null?!i&&!isPhone():V.fxk==x.t)?'open':''} ontoggle="if(this.open)V.fxk='${x.t}';else if(V.fxk=='${x.t}')V.fxk=''"><summary class="fzu"><b>${FNI[x.t][0]}</b><span>${n3(x.L.length)}</span><strong>${fnRs(x.v)}</strong></summary><p class="fnnote">${FNI[x.t][1]}</p><div class="fxl nolong">${x.L.map(card).join('')}</div>${st=='open'&&x.L.length>1?all(x):''}</details>`).join('')||(st=='open'?'':'<p class="t3empty">Nothing here.</p>')}${S.length?`<p class="fzlk"><button type="button" class="t3lnk" onclick="fnFixCsv()">Download this list</button></p>`:''}`)}
 
 // ---------- Files and export ----------
-function fcFiles(){const g=fnGate('Files and export');if(g)return g;const mode=FN.mode=='srv'?'':`<p class="fnwarn">${FN.mode=='old'?'The login script needs its finance update before anything can be saved. Until then, files stay in this tab and are gone when you close it.':'You are using the dashboard without a login, so files stay in this tab and are gone when you close it.'}</p>`;
+function fcFiles(){const g=fnGate('Files and export');if(g)return g;const mode=FN.mode=='srv'?`<p class="fnnote" id="fkl" role="status">${fkTxt()}</p>`:`<p class="fnwarn">${FN.mode=='old'?'The login script needs its finance update before anything can be saved. Until then, files stay in this tab and are gone when you close it.':'You are using the dashboard without a login, so files stay in this tab and are gone when you close it.'}</p>`;
  return t3sec('ff-1','Add files','',`${chn()!='all'?'<p class="fnnote">Files are always shown for the whole business.</p>':''}<div class="fnhd" ondragover="event.preventDefault()" ondrop="event.preventDefault();fnAdd(event.dataTransfer.files)"><label class="fngo fnup"><input type="file" multiple accept=".xlsx,.xlsm,.xls,.csv,.pdf,.json" onchange="fnAdd(this.files);this.value=''">Add payout files or bank statements</label><p>Swiggy, Zomato, District (Zomato dining), Dineout, EazyDiner and Ownly payout files, the Razorpay payments export (CSV), and HDFC or ICICI statements as PDF. You can pick many at once.</p>${mode}</div>`)+(fnF().length?fnExp()+fnFiles():'')}
 
 // Running costs, and commission and targets: under Checks (owner, 29 Dec 2026), and on Outlet P&L in the accountant's view.
@@ -12113,14 +12157,14 @@ function p3Jobs(){const pp=!!D.pp,L=[];if(!pp)return L;
   return L}
 function p3Soon(ms){clearTimeout(P3W.t);if(!P3W.off)P3W.t=setTimeout(p3Go,ms)}
 function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)return p3Soon(900);if(rlSmm()||!D.pp&&!D.swiggy)return;
-  // the private finance workbook takes the longest to arrive, so it is asked for before the tab is opened; it still stays out of this browser's storage
+  // the private finance workbook takes the longest to arrive, so it is asked for before the tab is opened; after the first time it opens from the copy on this device
   if(FN.state==''&&AUTH&&authUrl()&&fnOk()&&!(navigator.connection&&navigator.connection.saveData)){fnLoad(1).then(()=>p3Soon(600));return}
   let k;try{PFE++;k=p3Key()}catch(e){return}if(P3W.k!=k){P3W.k=k;P3W.J=p3Jobs()}
   if(!P3W.J.length)return;const run=()=>{try{if(P3W.J[0]())P3W.J.shift()}catch(e){P3W.J.shift()}p3Soon(30)};
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261229-0011-853c401';
+window.APPV='20261229-0030-7349d28';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
