@@ -6317,7 +6317,7 @@ const PFWM=new WeakMap();function pfWM(fn,L){if(!Array.isArray(L))return fn(L);c
 // until the view, data or settings change (bookings depend on the clock, so they refresh every 5 minutes).
 // When they need working out again (new dates, brand, data…), the page is drawn straight away with
 // placeholders and the sections are read in short slices between frames, so the page never freezes.
-var HMSYNC=false,HMP=null;const HMSC=pfLRU(8),HMSKIP={tab:1,so:1,setv:1,sq2:1,xoX:1,xoN:1,
+var HMSYNC=false,HMP=null;const HMSC=pfLRU(8),HMSKIP={tab:1,fxn:1,so:1,setv:1,sq2:1,xoX:1,xoN:1,
   // what is ticked, opened, picked or compared on the Overview itself doesn't change the sections (tests/notices.py checks this)
   tk:1,tkall:1,tkf:1,tkmore:1,tcmp:1,tcm:1,tday:1,tdl:1,atlog:1,atopen:1,ovf:1,ovc:1,ovl:1,ovp:1,oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,dgp:1,kck:1,kto:1,gf:1,oac:1,oacm:1};
 // the last result for the same view, whatever the clock says: shown while the numbers are read again
@@ -8910,7 +8910,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?14982131"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?83591203"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -10817,7 +10817,7 @@ function fnMatch(){if(FN.M&&FN.M.pp===(D.pp&&D.pp.rows))return FN.M;const B=fnBi
    // the guest picked your other outlet in the app
    const T=DK.filter(k=>k!=pk).map(k=>{const x=own(k,o,-10,20).filter(b=>Math.abs(o.items-b.tot)<=1.5||svc(o,b));return x.length==1?[k,x]:x.length?null:(y=>y&&[k,y])(sum2(o,own(k,o,-10,90)))}).filter(Boolean);if(T.length==1)set(o,'other',T[0][1],{at:T[0][0].slice(2)})}}
  // two bills of the same amount with their payment types swapped: the money is right, so there is nothing to correct
- M.swap=new Set();for(const o of FN.Orders){const m=M.o.get(o.k);if(!m||!FNTAG[o.pf]||m.b.length!=1)continue;const x=m.b[0];if(FNTAG[o.pf].test(x.pay))continue;const y=B.find(y=>y!==x&&y.pos==x.pos&&y.d==x.d&&y.st=='success'&&!M.used.has(y.k)&&!M.swap.has(y.k)&&FNTAG[o.pf].test(y.pay)&&Math.abs(y.tot-x.tot)<=1);if(y){M.swap.add(x.k);M.swap.add(y.k)}}
+ M.swap=new Set();for(const o of FN.Orders){const m=M.o.get(o.k);if(!m||!FNTAG[o.pf]||m.b.length!=1)continue;const x=m.b[0];if(FNTAG[o.pf].test(x.pay))continue;const y=fnAt(x.pos,x.d).find(y=>y!==x&&y.st=='success'&&!M.used.has(y.k)&&!M.swap.has(y.k)&&FNTAG[o.pf].test(y.pay)&&Math.abs(y.tot-x.tot)<=1);if(y){M.swap.add(x.k);M.swap.add(y.k)}}
  // payouts against the bank
  const cov=b=>FN.Files.filter(f=>f.ty==b),lastB=fmm(cov('hdfc').concat(cov('icici')).map(f=>f.to))[1],firstB=fmm(cov('hdfc').concat(cov('icici')).map(f=>f.from))[0],byR=new Map();for(const b of FN.Bank)if(b.ref){const q=b.ref.replace(/^IMPS\//,'');byR.set(q,(byR.get(q)||[]).concat(b))}
  const dd=(x,y)=>Math.abs(Date.parse(x)-Date.parse(y))/864e5;
@@ -10834,7 +10834,10 @@ function fnMatch(){if(FN.M&&FN.M.pp===(D.pp&&D.pp.rows))return FN.M;const B=fnBi
   const ex=L.length&&Math.abs(got-p.net)>2?fnSpare(FN.Charges.filter(l=>l.f==p.f&&l.pf==p.pf&&!l.res&&!M.spare.has(l.k)),got-p.net):null;if(ex)ex.forEach(l=>M.spare.add(l.k));
   const s=L.length?ex||Math.abs(got-p.net)<=2?'ok':got<p.net?'short':'over':!p.d&&!p.utr?'wait':!lastB||p.d<firstB||p.d>=lastB?'nob':'miss';M.pay.set(p.k,{s,got,L,ex})}
  return FN.M=M}
-const fnOutlet=(pf,res)=>{const M=FN.M||{pool:{}},k=M.pool&&M.pool[pf+'|'+res];if(!k)return null;const[c,pos,area]=k.split('|');if(c=='ownly'){const b=fnBills().find(x=>x.pos==pos&&x.area==area&&x.ok2);if(b)return{l:olK()[b.ok2]||pos,co:b.ok2}}if(c=='d'||c=='ownly')return{l:fnOutletPos(pos),co:fnPosOk()[pos]};const b=fnBills().find(x=>x.pos==pos&&x.area==area&&x.co);return b?{l:outletMap()[b.co]||pos,co:b.co}:{l:pos}};
+// lookups over the bills, made once per set of bills: a search through every bill for each order took seconds (29 Dec 2026)
+function fnLk(){fnBills();if(!D.pp||!FNB)return{day:new Map(),co:new Map(),ok:new Map()};if(FNB.lk)return FNB.lk;const day=new Map(),co=new Map(),ok=new Map();FNB.L.forEach((b,i)=>{b.i=i;const q=b.pos+'|'+b.d,l=day.get(q);l?l.push(b):day.set(q,[b]);const k=b.pos+'|'+b.area;if(b.co&&!co.has(k))co.set(k,b);if(b.ok2&&!ok.has(k))ok.set(k,b)});return FNB.lk={day,co,ok}}
+const fnAt=(pos,d)=>fnLk().day.get(pos+'|'+d)||[];
+const fnOutlet=(pf,res)=>{const M=FN.M||{pool:{}},k=M.pool&&M.pool[pf+'|'+res];if(!k)return null;const[c,pos,area]=k.split('|');if(c=='ownly'){const b=fnLk().ok.get(pos+'|'+area);if(b)return{l:olK()[b.ok2]||pos,co:b.ok2}}if(c=='d'||c=='ownly')return{l:fnOutletPos(pos),co:fnPosOk()[pos]};const b=fnLk().co.get(pos+'|'+area);return b?{l:outletMap()[b.co]||pos,co:b.co}:{l:pos}};
 const FNN={};function fnName(pf,res){if(pf=='razorpay')return'Online payments';const o=fnOutlet(pf,res);if(o)return FNN[pf+res]=o.l;if(FNN[pf+res])return FNN[pf+res];const r=D[pf]&&D[pf].rows.find(x=>String(x.id||x.rid||'')==res);return r?outletMap()[r.co]||r.name:'Listing '+res}
 
 // ---------- the page ----------
@@ -10844,7 +10847,7 @@ function fnGate(t){if(!fnOk())return t3sec('fn-no',t,'','<p class="t3empty">This
  return FN.state=='err'?t3sec('fn-e',t,'',`<p class="t3empty">The finance workbook could not be opened: ${esc(FN.err)}</p><button type="button" class="sb" onclick="FN.state='';render()">Try again</button>`):''}
 let FNX=null;
 function fnCtx(){if(FNX)return Object.assign({M:fnMatch(),on:1,oa:FNX.a,ob:FNX.b},FNX);const M=fnMatch(),ds=perDs().ds,[oa,ob]=fnSpan(),a=ds[0]||oa,b=ds.at(-1)||ob;
- const okO=(pf,res)=>{if(!fnCh(pf))return false;const o=fnOutlet(pf,res);return!o||!o.co||(bOk(o.co.split('|')[0])&&oOk(o.co))},O=FN.Orders.filter(o=>{const d=o.t.slice(0,10);return d>=a&&d<=b&&okO(o.pf,o.res)}),L=FN.Charges.filter(l=>!fnAdv(l)&&l.from<=b&&(l.to||l.from)>=a&&okO(l.pf,l.res)),P=fnPays().filter(p=>(p.from||p.d)<=b&&(p.to||p.d||'9')>=a&&okO(p.pf,p.res));return{M,on:1,oa,ob,a,b,O,L,P}}
+ const ok1=(pf,res)=>{if(!fnCh(pf))return false;const o=fnOutlet(pf,res);return!o||!o.co||(bOk(o.co.split('|')[0])&&oOk(o.co))},OK={},okO=(pf,res)=>{const k=pf+'|'+res;return k in OK?OK[k]:OK[k]=ok1(pf,res)},O=FN.Orders.filter(o=>{const d=o.t.slice(0,10);return d>=a&&d<=b&&okO(o.pf,o.res)}),L=FN.Charges.filter(l=>!fnAdv(l)&&l.from<=b&&(l.to||l.from)>=a&&okO(l.pf,l.res)),P=fnPays().filter(p=>(p.from||p.d)<=b&&(p.to||p.d||'9')>=a&&okO(p.pf,p.res));return{M,on:1,oa,ob,a,b,O,L,P}}
 function fnPosOk(){const B=fnBills();if(FNB&&FNB.pk)return FNB.pk;const o={};for(const c of['dine','own'])for(const b of B)if(b.ch==c&&b.ok2&&!o[b.pos])o[b.pos]=b.ok2;if(FNB)FNB.pk=o;return o}
 const fnOutletPos=p=>olK()[fnPosOk()[p]]||p.replace(/^Mahabelly@/,'').replace(/^Mahabelly Restaurant \((.*)\)$/,(m,a)=>a.length<4?a:a.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase())).replace(/^Mahabelly \((.*)\)$/,(m,a)=>a.replace(/([a-z])([A-Z])/g,'$1 $2'));
 function fnFiles(){const F=fnF().sort((x,y)=>x.ty.localeCompare(y.ty)||y.from.localeCompare(x.from));return t3sec('fn-f','Files loaded','',`<p class="fnnote">${n3(F.length)} file${F.length==1?'':'s'}. Tap a kind to see or remove its files.</p>${[...new Set(F.map(f=>f.ty))].map(ty=>{const Q=F.filter(f=>f.ty==ty),[a,b]=fmm(Q.flatMap(f=>[f.from,f.to]).filter(Boolean));return`<details class="fnb"><summary class="fzu"><b>${esc(FNFT[ty]||ty)}</b><span>${a?`${dm(a)} to ${dm(b)}`:''}</span><strong>${n3(Q.length)}</strong></summary><div class="fnpl fnfl">${Q.map(f=>`<article><div><b>${esc(FNFT[f.ty]||f.ty)}</b><small>${['hdfc','icici'].includes(f.ty)?'':esc(f.res.split(' ').map(r=>fnName(f.ty,r)).join(', '))+', '}${dm(f.from)} to ${dm(f.to)}${f.by?`, added by ${esc(f.by)}`:''}</small></div><div class="fnam"><b>${n3(f.n)}</b><small>${['hdfc','icici'].includes(f.ty)?'receipts':f.ty=='razorpay'?'payments':'orders'}</small></div><button type="button" class="t3lnk" onclick="fnDel('${esc(f.k)}')">${V.fndel==f.k?'Tap again to remove':'Remove'}</button></article>`).join('')}</div></details>`}).join('')}`)}
@@ -10962,7 +10965,7 @@ function fnIx(){const M=fnMatch();if(M.ix)return M.ix;const cov={},fee={},ad={},
  return M.ix={cv,cov,fee,ad,day}}
 const fnHas=()=>fnOk()&&FN.state=='ok'&&FN.Files.some(f=>f.ty=='swiggy'||f.ty=='zomato');
 // days when the platform's sheet has the right figures against the wrong outlets: each figure is another outlet's payout file total
-const fnTwin=b=>fnBills().find(x=>x!==b&&x.pos==b.pos&&x.area==b.area&&x.st=='success'&&Math.abs(x.at-b.at)<=90&&Math.abs(x.sub-b.sub)<=1&&Math.abs(x.disc-b.disc)<=1);// the same amounts again soon after: probably billed twice, so a person should look
+const fnTwin=b=>[-1,0,1].flatMap(q=>fnAt(b.pos,addD(b.d,q))).sort((x,y)=>x.i-y.i).find(x=>x!==b&&x.area==b.area&&x.st=='success'&&Math.abs(x.at-b.at)<=90&&Math.abs(x.sub-b.sub)<=1&&Math.abs(x.disc-b.disc)<=1);// the same amounts again soon after: probably billed twice, so a person should look
 function fnMix(p,d){const M=fnMatch();M.mix=M.mix||{};const q=p+'|'+d;if(M.mix[q])return M.mix[q];const R={};if(!D[p]||!D[p].dates.includes(d))return M.mix[q]=R;const X=fnIx(),K=Object.keys(outletMap()).map(k=>({k,s:nd(()=>T(p,FID.s,[d],r=>r.co==k))||0,f:X.cv(p,k,d)&&X.day['d|'+k+'|'+p+'|'+d]})).filter(x=>x.f);
  for(const x of K){if(Math.abs(x.s-x.f.net)<=2||!x.s)continue;const y=K.find(y=>y!==x&&Math.abs(x.s-y.f.net)<=2&&Math.abs(y.s-y.f.net)>2);if(y)R[x.k]=y.k}return M.mix[q]=Object.keys(R).length>1?R:{}}
 // ---- Sales match: packaging, cancelled orders and Toing prices come from the payout file, order by order ----
@@ -11203,14 +11206,18 @@ function fcPay(){const g=fnGate('Payouts and bank');if(g)return g;const{M,a,b,O,
  return one+two+(chn()=='del'?'':fnPos())}
 
 // ---------- To fix ----------
+let fcFixFill=()=>{};
 function fcFix(){const g=fnGate('To fix');if(g)return g;if(!fnF().length)return fcEmpty('To fix');const{a,b,O}=fnCtx(),A=fnIssues().map(x=>Object.assign(x,{ac:fnAct(x.id)})),st=['open','snz','done'].includes(V.fxs)?V.fxs:'open',cn=s=>A.filter(x=>x.ac.s==s).length,S=A.filter(x=>x.ac.s==st),ty=FNIO.map(t=>({t,L:S.filter(x=>x.t==t)})).filter(x=>x.L.length).map(x=>Object.assign(x,{v:sm(x.L.map(y=>y.v))||0})).sort((x,y)=>(y.t=='bank')-(x.t=='bank')||y.v-x.v);
  let sm_=0;if(st=='open'&&D.pp&&(D.swiggy||D.zomato))try{sm_=(SMD=smData()).cells.filter(c=>c.bad&&smGet(c.id).s=='open').length}catch(e){}
  const c1=(k,l)=>`<button type="button" class="igc ${st==k?'on':''}" aria-pressed="${st==k}" onclick="V.fxs='${k}';V.fxa='';V.fxo='';render()">${l} <span>${n3(cn(k))}</span></button>`;
  const card=x=>{const j=esc(JSON.stringify(x.id)),ac=x.ac,o=V.fxo==x.id;return`<article class="fxr"><div><b>${x.ti}</b><small>${esc(x.ol)}, ${dm(x.d)}. ${x.tx}${x.t=='odd'?` ${fnRs(x.v)}`:''}</small>${ac.woke?'<small class="fxn">Back from snooze.</small>':ac.s=='snz'?`<small class="fxn">Snoozed until ${dm(ac.u)}.</small>`:''}${ac.n?`<small class="fxq">“${esc(ac.n)}”${ac.by?` ${esc(ac.by)}`:''}</small>`:ac.s!='open'&&ac.by?`<small class="fxq">${esc(ac.by)}${ac.at?', '+dm(ac.at.slice(0,10)):''}</small>`:''}</div><em>${fnRs(x.v)}</em><div class="fxb2">${st=='open'?`<button type="button" class="sb" onclick="fnActSet([${j}],{s:'done'})">Done</button><button type="button" class="t3lnk" aria-expanded="${o}" onclick="V.fxo=${o?`''`:j};render()">${o?'Close':'Note or snooze'}</button>`:`<button type="button" class="sb" onclick="fnActSet([${j}],{s:'open'})">Reopen</button>`}</div>${o&&st=='open'?`<div class="fxa"><input type="text" maxlength="280" value="${esc(ac.n)}" placeholder="What did you find?" aria-label="Note for ${esc(x.ti)}" onchange="fnActSet([${j}],{n:this.value.trim()})"><button type="button" class="sb" onclick="V.fxo='';fnActSet([${j}],{s:'snz',u:addD(cday(),7)})">Snooze 7 days</button></div>`:''}</article>`};
- window.FXI=S.map(x=>x.id);const all=x=>`<p><button type="button" class="t3lnk" onclick="if(V.fxa=='${x.t}'){V.fxa='';fnActSet(${esc(JSON.stringify(x.L.map(y=>y.id)))},{s:'done'})}else{V.fxa='${x.t}';render()}">${V.fxa==x.t?`Tap again to mark all ${n3(x.L.length)} done`:`Mark all ${n3(x.L.length)} done`}</button></p>`;
+ window.FXI=S.map(x=>x.id);
+ // the rows of a kind are made when it is opened, a hundred at a time: a long list made every tap to and from this page slow
+ const op=(x,i)=>(V.fxk==null?!i&&!isPhone():V.fxk==x.t),rows=x=>{const i=x.L.findIndex(y=>y.id==V.fxo),n=Math.max((V.fxn||{})[x.t]||100,i+1);return x.L.slice(0,n).map(card).join('')+(x.L.length>n?`<p><button type="button" class="sb" onclick="V.fxn=Object.assign({},V.fxn,{${x.t}:${n+500}});fcFixFill('${x.t}',this.closest('.fxl'),1)">Show more (${n3(x.L.length-n)} left)</button></p>`:'')};
+ fcFixFill=(t,e,again)=>{const x=ty.find(x=>x.t==t);if(x&&e&&(again||!e.firstChild))e.innerHTML=rows(x)};const all=x=>`<p><button type="button" class="t3lnk" onclick="if(V.fxa=='${x.t}'){V.fxa='';fnActSet(${esc(JSON.stringify(x.L.map(y=>y.id)))},{s:'done'})}else{V.fxa='${x.t}';render()}">${V.fxa==x.t?`Tap again to mark all ${n3(x.L.length)} done`:`Mark all ${n3(x.L.length)} done`}</button></p>`;
  return t3sec('fx-1','To fix',`${dm(a)} to ${dm(b)}. Differences the files can explain are cleared for you. Notes and statuses are shared with everyone who can open Finance.`,`${st=='open'?`<p class="t3big">${S.length?`<span class="t3n">${n3(S.length)}</span> thing${S.length>1?'s':''} to fix, worth <span class="t3n">${fnRs(sm(S.map(x=>x.v))||0)}</span>.`:'Nothing to fix in these dates.'}</p>`:''}${cn('snz')||cn('done')||st!='open'?`<div class="igcr">${c1('open','Open')}${c1('snz','Snoozed')}${c1('done','Done')}</div>`:''}
  ${sm_&&rlR()?`<div class="fnlk fzsm"><p><b>${n3(sm_)} day${sm_>1?'s':''} in Sales match to check.</b> Orders the platform has and Petpooja doesn’t, or amounts that differ.</p>${fcGo('match','Open Sales match')}</div>`:''}
- ${ty.map((x,i)=>`<details class="fnb fxk" ${(V.fxk==null?!i&&!isPhone():V.fxk==x.t)?'open':''} ontoggle="if(this.open)V.fxk='${x.t}';else if(V.fxk=='${x.t}')V.fxk=''"><summary class="fzu"><b>${FNI[x.t][0]}</b><span>${n3(x.L.length)}</span><strong>${fnRs(x.v)}</strong></summary><p class="fnnote">${FNI[x.t][1]}</p><div class="fxl nolong">${x.L.map(card).join('')}</div>${st=='open'&&x.L.length>1?all(x):''}</details>`).join('')||(st=='open'?'':'<p class="t3empty">Nothing here.</p>')}${S.length?`<p class="fzlk"><button type="button" class="t3lnk" onclick="fnFixCsv()">Download this list</button></p>`:''}`)}
+ ${ty.map((x,i)=>`<details class="fnb fxk" ${op(x,i)?'open':''} ontoggle="if(this.open){V.fxk='${x.t}';fcFixFill('${x.t}',this.querySelector('.fxl'))}else if(V.fxk=='${x.t}')V.fxk=''"><summary class="fzu"><b>${FNI[x.t][0]}</b><span>${n3(x.L.length)}</span><strong>${fnRs(x.v)}</strong></summary><p class="fnnote">${FNI[x.t][1]}</p><div class="fxl nolong">${op(x,i)?rows(x):''}</div>${st=='open'&&x.L.length>1?all(x):''}</details>`).join('')||(st=='open'?'':'<p class="t3empty">Nothing here.</p>')}${S.length?`<p class="fzlk"><button type="button" class="t3lnk" onclick="fnFixCsv()">Download this list</button></p>`:''}`)}
 
 // ---------- Files and export ----------
 function fcFiles(){const g=fnGate('Files and export');if(g)return g;const mode=FN.mode=='srv'?`<p class="fnnote" id="fkl" role="status">${fkTxt()}</p>`:`<p class="fnwarn">${FN.mode=='old'?'The login script needs its finance update before anything can be saved. Until then, files stay in this tab and are gone when you close it.':'You are using the dashboard without a login, so files stay in this tab and are gone when you close it.'}</p>`;
@@ -12164,7 +12171,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261229-0030-7349d28';
+window.APPV='20261229-0103-88952a2';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
