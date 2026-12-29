@@ -3510,7 +3510,7 @@ const v=n.a.flatMap(x=>x.r&&x.r.length>1?x.r.map(G):[ev(x,G)]).filter(x=>x!=null
 return f=='SUM'?v.reduce((x,y)=>x+y):f=='MIN'?Math.min(...v):f=='MAX'?Math.max(...v):f=='ABS'?Math.abs(v[0]):v.reduce((x,y)=>x+y)/v.length}
 const fin=(v,q)=>v==null||!isFinite(v)?null:v*q.k;
 const OPN=/(SUM\(\s*\$?[A-Z]{1,2}\$?\d+\s*:\s*\$?[A-Z]{1,2}\$?\d+\s*\)|#?\$?[A-Z]{1,2}\$?\d+)/.source,FRE2=new RegExp('^=?\\s*'+OPN+'\\s*([\\/*+\\-])\\s*'+OPN+'\\s*$'),frows=s=>{const n=(s.match(/\d+/g)||[]).map(Number);return/SUM/i.test(s)?Array.from({length:n[1]-n[0]+1},(_,i)=>n[0]+i):n.slice(0,1)};
-function finalize(){fbyReset();MC={};SC={};FID={};MP={swiggy:{ex:{},mo:{}},zomato:{ex:{},mo:{}}};const RF={},M=D.map||[];
+function finalize(){FINN++;fbyReset();MC={};SC={};FID={};MP={swiggy:{ex:{},mo:{}},zomato:{ex:{},mo:{}}};const RF={},M=D.map||[];
 M.forEach(m=>{const sk=norm(m.f.ov),f=sk+'~'+norm(m.f.m);RF[m.row]=f;if(!SC[sk]||(isUp(SC[sk])&&!isUp(m.f.ov)))SC[sk]=m.f.ov;MC[f]=MC[f]||{label:m.f.m,sec:sk,f:{},has:{},mapped:1};for(const p of PS){const x=m[p[0]];if(x.m){MP[p].ex[norm(x.ov)+'~'+norm(x.m)]=f;if(!x.ov)MP[p].mo[norm(x.m)]=MP[p].mo[norm(x.m)]||f}}});
 
 for(const p of PS)if(D[p])for(const r of D[p].rows){r.co=AL[p[0]+':o:'+r.ok]||r.ok;const mf0=MP[p].ex[r.rk]||MP[p].mo[norm(r.m)];r.fid=AL[p[0]+':m:'+r.rk]||(QQ.test(r.m)||(mf0&&QQ.test(MC[mf0].label))?'qq~':mf0||'x~'+(KNOWN[norm(r.m)]||norm(r.m)));let c=MC[r.fid];if(!c){const mf=MP[p].ex[r.rk]||MP[p].mo[norm(r.m)],sk=mf?MC[mf].sec:norm(r.ov),q=r.fid=='qq~';c=MC[r.fid]={label:q?'Quality & Quantity Issues':r.m,sec:sk,f:{},has:{},mapped:q?1:0};SC[sk]=SC[sk]||r.ov||'Other'}c.has[p]=1;if(r.u=='%')c.pct=1;if(r.u=='₹')c.rs=1;if(r.u=='min')c.tm=1}
@@ -3534,10 +3534,10 @@ const C=!c.avg&&dineG()&&dineF(f)?dineSer(f,ds,fl):null;return A.map((x,i)=>c.av
 function TAll(f,ds,fl){const c=MC[f];if(!c||!ds.length)return null;const q=c.f.swiggy||c.f.zomato||c.f['*'];if(c.agg=='ratio'&&q&&!q.err&&q.ast&&!q.deps.includes(f)){if(DP>6)return null;DP++;try{const g=()=>fin(ev(q.ast,z=>T('all',z,ds,fl)),q);return dineDeps(q)?g():nd(g)}finally{DP--}}return tot(serAll(f,ds,fl),c.avg)}
 const dv=(c,p)=>{const q=c.f[p]||c.f['*'],a=q||c.f.swiggy||c.f.zomato;if(!a||a.err||a.deps.includes(c.id))return null;if(c.src=='formula'||c.agg=='ratio')return a;if(c.src=='raw')return null;return q&&!q.err&&!c.has[p]?q:null};
 function ser(p,f,ds,fl=FL){if(p=='all')return serAll(f,ds,fl);if(p=='dine')return dineF(f)?dineSer(f,ds,fl):ds.map(()=>null);const c=MC[f];if(!c||!D[p])return ds.map(()=>null);const q=dv(c,p);if(q){if(DP>6)return ds.map(()=>null);DP++;try{const ca={};for(const z of q.deps)ca[z]=ser(p,z,ds,fl);return ds.map((_,i)=>fin(ev(q.ast,z=>ca[z][i]),q))}finally{DP--}}
-const o=ds.map(()=>[]);for(const r of (VR[p]||[]))if(r.fid==f&&fl(r))ds.forEach((d,i)=>{if(r.v[d]!=null)o[i].push(r.v[d])});return o.map(a=>a.length?c.avg?sm(a)/a.length:sm(a):null)}
+const o=ds.map(()=>[]);for(const r of vrF(p,f))if(fl(r))ds.forEach((d,i)=>{if(r.v[d]!=null)o[i].push(r.v[d])});return o.map(a=>a.length?c.avg?sm(a)/a.length:sm(a):null)}
 function T(p,f,ds,fl=FL){if(p=='all')return TAll(f,ds,fl);if(p=='dine')return dineF(f)&&ds.length?tot(dineSer(f,ds,fl),false):null;const c=MC[f];if(!c||!D[p]||!ds.length)return null;const q=dv(c,p);if(q&&c.agg=='ratio'){if(DP>6)return null;DP++;try{return fin(ev(q.ast,z=>T(p,z,ds,fl)),q)}finally{DP--}}return tot(ser(p,f,ds,fl),c.avg)}
 const both=(f,ds,fl)=>{const A=ser('swiggy',f,ds,fl),B=ser('zomato',f,ds,fl);return A.map((x,i)=>sm([x,B[i]]))},TS=(f,ds,fl)=>f?sm(PS.map(p=>T(p,f,ds,fl))):null;
-const baseD=t=>{if(t=='c'&&typeof chn=='function'&&chn()=='dine'&&D.pp)return D.pp.dates.slice();const a=D.swiggy?D.swiggy.dates:[],b=D.zomato?D.zomato.dates:[],ov=a.filter(x=>b.includes(x));let r=[...(t=='swiggy'?a:t=='zomato'?b:V.shr&&ov.length?ov:new Set([...a,...b]))].sort();if(t=='c'&&D.pp&&V.ppmode&&V.dine!==false&&r.length){const L=r.at(-1);r=r.concat(D.pp.dates.filter(d=>d>L))}return r};
+const BDC={},baseD=t=>{const k=[V.shr,V.ppmode,V.dine,typeof chn=='function'?chn():''].join(),c=BDC[t];if(c&&c.k==k&&c.s===(D.swiggy&&D.swiggy.dates)&&c.z===(D.zomato&&D.zomato.dates)&&c.p===(D.pp&&D.pp.dates)&&c.n==(c.s||[]).length+(c.z||[]).length+(c.p||[]).length)return c.v.slice();const v=baseD0(t),s=D.swiggy&&D.swiggy.dates,z=D.zomato&&D.zomato.dates,p=D.pp&&D.pp.dates;BDC[t]={k,s,z,p,n:(s||[]).length+(z||[]).length+(p||[]).length,v};return v.slice()},baseD0=t=>{if(t=='c'&&typeof chn=='function'&&chn()=='dine'&&D.pp)return D.pp.dates.slice();const a=D.swiggy?D.swiggy.dates:[],b=D.zomato?D.zomato.dates:[],ov=a.filter(x=>b.includes(x));let r=[...(t=='swiggy'?a:t=='zomato'?b:V.shr&&ov.length?ov:new Set([...a,...b]))].sort();if(t=='c'&&D.pp&&V.ppmode&&V.dine!==false&&r.length){const L=r.at(-1);r=r.concat(D.pp.dates.filter(d=>d>L))}return r};
 const dsFor=t=>{let d=baseD(t);return V.range?d.slice(-V.range):d.filter(x=>(!V.from||x>=V.from)&&(!V.to||x<=V.to))},prevD=(t,ds)=>{if(V.pvm=='mom'&&V.from&&V.to&&typeof pvMom=='function'){const r=pvMom(t,ds);if(r)return r}const a=baseD(t),i=a.indexOf(ds[0]);return ds.length&&i>=ds.length?a.slice(i-ds.length,i):[]};
 function outletMap(){const m={};for(const p of PS)if(D[p])for(const r of (VR[p]||[]))m[r.co]=m[r.co]||r.ol;return m}
 // ---- ui helpers ----
@@ -3637,7 +3637,7 @@ const fhas=(p,re)=>!!fby(p,re);
 const pc3=(a,b)=>a!=null&&b?a/b*100:null;
 const chg=(a,b)=>a!=null&&b?(a-b)/Math.abs(b)*100:null;
 const money=v=>fmt(v,{cur:1});
-const n3=(v,dp=0)=>v==null||isNaN(v)?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:dp,minimumFractionDigits:dp});
+let VRX=new WeakMap();/* the rows of one measure on one platform, found once per load */function vrF(p,f){const R=VR[p];if(!R)return[];let x=VRX.get(R);if(!x||x.n!=R.length||x.s!==FINN){const m=new Map();for(const r of R){const k=String(r.fid),L=m.get(k);L?L.push(r):m.set(k,[r])}VRX.set(R,x={n:R.length,s:FINN,m})}return x.m.get(String(f))||[]}let FINN=0;const N3F={},n3=(v,dp=0)=>v==null||isNaN(v)?'—':(N3F[dp]=N3F[dp]||new Intl.NumberFormat('en-IN',{maximumFractionDigits:dp,minimumFractionDigits:dp})).format(+v);
 const pctf=(v,dp=1)=>v==null||isNaN(v)?'—':(+v).toFixed(dp)+'%';
 const sgn=(v,dp=0,u='%')=>v==null||isNaN(v)?'—':(v>=0?'+':'−')+Math.abs(v).toFixed(dp)+u;
 const tone=(v,good)=>v==null?'':(good?v>=0:v<=0)?'t3up':'t3dn';
@@ -3945,7 +3945,7 @@ const ocAmt=(k,ns,n)=>{const o=ocGet(k);if(o.v==null)return 0;return o.m=='pct'?
 const ocList=(ns,n)=>OC.map(([k,l])=>[k,l,ocAmt(k,ns,n)]).filter(x=>ocGet(x[0]).v!=null);
 // ---- kitchens: outlets that share one kitchen / location. Default = the outlet's area; renamed or regrouped in Settings → Outlets ----
 // all outlets incl. dine-in-only ones (OPJ, Saket): each starts as its own kitchen
-const olK=()=>Object.assign({},typeof olDineX=='function'?olDineX():{},outletMap());
+let OLKC=null;/* names are looked up once per bill: the list is made once per draw */const olK=()=>{const k=PFE+'|'+pfData()+'|'+PS.map(p=>pfId(VR[p])).join('.');if(!OLKC||OLKC.k!=k)OLKC={k,v:Object.assign({},typeof olDineX=='function'?olDineX():{},outletMap())};return OLKC.v};
 const kitDef=k=>{const l=(olK()[k]||'').split(' · ');return(l[1]||l[0]||String(k).split('|')[1]||k).trim()};
 const kitOf=k=>((ADJ.kit||{})[k]||kitDef(k)).trim();
 const kitList=()=>[...new Set(Object.keys(olK()).filter(k=>!HID['o:'+k]).map(kitOf))].sort((a,b)=>a.localeCompare(b));
@@ -4390,7 +4390,9 @@ const dval=r=>V.ppm2=='net'?r.sub-r.disc:V.ppm2=='sub'?r.sub:r.tot;
 function drows(ds){if(!D.pp||!ds.length)return[];ppAnn();const a=ds[0],b=ds.at(-1);return dnpRows(D.pp.rows.filter(r=>r.ch=='dine'&&r.d>=a&&r.d<=b&&(bOk(r.br))&&(oOk(r.ok2))))}
 const DBEV=/bev|drink|coffee|\btea\b|juice|soda|shake|mocktail|lime|cola|coke|sherbet|water|lassi|buttermilk/,DDES=/dessert|desert|sweet|payasam|ice ?cream|custard|cake|pudding|halwa|kulfi/;
 // bills: one entry per invoice
-function dbills(R){const m={};for(const r of R){if(r.st=='cancelled')continue;const b=m[r.inv]=m[r.inv]||{inv:r.inv,d:r.d,hr:r.hr,pos:r.pos,ok:r.ok2,br:r.br,area:r.area||'—',tbl:r.tbl||'',srv:r.srv||'—',pay:payName(r.pay),praw:payRaw(r.pay),cov:0,v:0,disc:0,items:0,comp:0};if(r.st=='complimentary'){b.comp+=r.price*r.qty;continue}b.v+=dval(r);b.disc+=r.disc;b.items+=r.qty;b.cov=Math.max(b.cov,r.cov||0);const ct=(r.cat+' '+r.item).toLowerCase();if(DBEV.test(ct))b.bev=1;if(DDES.test(ct))b.des=1;if(r.item=='Breads'||/bread|porotta|parotta|appam|chapati|roti/.test(ct))b.brd=1}return Object.values(m).filter(b=>b.v>0||b.comp>0)}
+// a drink, a sweet or a bread: worked out once per dish, not once per line
+const DBFL=new Map();
+function dbills(R){const m={};for(const r of R){if(r.st=='cancelled')continue;const b=m[r.inv]=m[r.inv]||{inv:r.inv,d:r.d,hr:r.hr,pos:r.pos,ok:r.ok2,br:r.br,area:r.area||'—',tbl:r.tbl||'',srv:r.srv||'—',pay:payName(r.pay),praw:payRaw(r.pay),cov:0,v:0,disc:0,items:0,comp:0};if(r.st=='complimentary'){b.comp+=r.price*r.qty;continue}b.v+=dval(r);b.disc+=r.disc;b.items+=r.qty;b.cov=Math.max(b.cov,r.cov||0);const fk=r.cat+' '+r.item;let fl=DBFL.get(fk);if(fl===undefined){const ct=fk.toLowerCase();fl=(DBEV.test(ct)?1:0)+(DDES.test(ct)?2:0)+(r.item=='Breads'||/bread|porotta|parotta|appam|chapati|roti/.test(ct)?4:0);if(DBFL.size>2e4)DBFL.clear();DBFL.set(fk,fl)}if(fl&1)b.bev=1;if(fl&2)b.des=1;if(fl&4)b.brd=1}return Object.values(m).filter(b=>b.v>0||b.comp>0)}
 function dsum(B){const v=sm(B.map(b=>b.v))||0,n=B.filter(b=>b.v>0).length,cov=sm(B.map(b=>b.cov))||0,it=sm(B.map(b=>b.items))||0,disc=sm(B.map(b=>b.disc))||0,comp=sm(B.map(b=>b.comp))||0;return{v,n,cov,it,disc,comp,ab:n?v/n:null,pc:cov?v/cov:null,ipb:n?it/n:null}}
 const dgrp=(B,key)=>{const m={};for(const b of B){const k=typeof key=='function'?key(b):b[key];(m[k]=m[k]||[]).push(b)}return m};
 function dinePageOld(){if(!D.pp)return'<div class="c empty">Load the Petpooja tab (Settings → Data source) to see the dine-in business.</div>';
@@ -4496,7 +4498,7 @@ return`<div class="t3dine">${!v0||v0=='ov'?hero:''}${nav}${v=='outlets'?dnOutlet
 
 // 1 · overview: trend against the period before, weekday × time of day, outlets and areas
 function dnOverview(B,S,C,Bp,nb/* the brands are already on the page */){const ds=C.ds,cur=ds.map(d=>sm(B.filter(b=>b.d==d).map(b=>b.v))||0),pv=C.pv,prv=Bp?ds.map((d,i)=>{const p=pv[pv.length-ds.length+i];return p?sm(Bp.filter(b=>b.d==p).map(b=>b.v))||0:null}):null;
-const W=[0,1,2,3,4,5,6],PT=DPART.map(p=>p[0]),[HB,HC]=dPat(B,C),nd=W.map(w=>HC.ds.filter(d=>wdx(d)==w).length),cell=(w,p)=>nd[w]?(sm(HB.filter(b=>wdx(b.d)==w&&dpart(b.hr)==p).map(b=>b.v))||0)/nd[w]:null,vals=W.flatMap(w=>PT.map(p=>cell(w,p)||0)),mx=Math.max(1,...vals);let top=[0,PT[0],0];W.forEach(w=>PT.forEach(p=>{const x=cell(w,p)||0;if(x>top[2])top=[w,p,x]}));
+const W=[0,1,2,3,4,5,6],PT=DPART.map(p=>p[0]),[HB,HC]=dPat(B,C),nd=W.map(w=>HC.ds.filter(d=>wdx(d)==w).length),HX=(()=>{const m={};for(const b of HB){const k=wdx(b.d)+'|'+dpart(b.hr);m[k]=(m[k]||0)+(b.v||0)}return m})(),cell=(w,p)=>nd[w]?(HX[w+'|'+p]||0)/nd[w]:null,vals=W.flatMap(w=>PT.map(p=>cell(w,p)||0)),mx=Math.max(1,...vals);let top=[0,PT[0],0];W.forEach(w=>PT.forEach(p=>{const x=cell(w,p)||0;if(x>top[2])top=[w,p,x]}));
 const om=outletMap(),byO=Object.entries(dgrp(B,b=>om[b.ok]||b.pos)).map(([l,x])=>{const s=dsum(x);return{l,v:s.v,s:`${pctf(pc3(s.v,S.v),0)} of dine-in, ${n3(s.n)} bills, average bill ${money(s.ab)}${s.pc?`, ${money(s.pc)} a guest`:''}`}}).sort((a,b)=>b.v-a.v),byA=Object.entries(dgrp(B,'area')).map(([l,x])=>{const s=dsum(x);return{l,v:s.v,s:`${pctf(pc3(s.v,S.v),0)}, avg bill ${money(s.ab)}`}}).sort((a,b)=>b.v-a.v);
 return t3sec('dn-trend','Sales by day and channel',prv?'The dashed line is the same days of the period before.':'',t3lines(ds.map(d=>dm(d)),[{n:'All dine-in',c:'var(--t3ink)',v:cur,w:2.4},...dnChSeries(B,ds),...(prv?[{n:'Period before',c:'var(--t3mut)',v:prv,dash:'5 4'}]:[])],{f:v=>money(v),H:200,W:1100}))
 +(nb?'':dnBrandCh(B))+aggSec(B,C,Bp)+t3sec('dn-heat','When guests come',`Average dine-in sales for each weekday and time of day. ${DPART.map(p=>p[0]+' '+mealT(p)).join(', ')}.`,`<p class="t3big">Busiest slot: <b>${WDL[top[0]]} ${top[1].toLowerCase()}</b>, about ${money(top[2])} a day on average (${dPatL(HC)}).</p><div class="t3scroll"><table class="t3hm dnheat"><thead><tr><th></th>${PT.map(p=>`<th scope="col">${p}</th>`).join('')}</tr></thead><tbody>${W.map(w=>`<tr><th scope="row">${WDL[w].slice(0,3)}</th>${PT.map(p=>{const x=cell(w,p);return`<td style="background:color-mix(in srgb,var(--dine) ${x?Math.round(x/mx*85):0}%,transparent);color:${x&&x/mx>.55?'#fff':'inherit'}" title="${WDL[w]} ${p.toLowerCase()}: ${money(x)} on average">${x?money(x):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`)
@@ -6080,10 +6082,13 @@ const ordVal=r=>V.ppm2=='sub'?r.sub:V.ppm2=='tot'?r.tot:r.sub-r.disc;
 function ordPlat(r){if(r.ch=='swiggy')return'Swiggy';if(r.ch=='zomato')return'Zomato';if(r.ch=='ownly')return'Ownly';if(r.ch=='own')return'Takeaway';let a=null;try{a=aggOf(r.pay)}catch(e){}return a||'Self billing'}
 const ORDP=['Swiggy','Zomato','Ownly','District','Dineout','EazyDiner','Self billing','Takeaway'];
 function ordCol(p){return p=='Swiggy'?'var(--sw)':p=='Zomato'?'var(--zo)':p=='Ownly'?(COL.ownly||'#DB2777'):p=='Self billing'?'var(--dine)':p=='Takeaway'?'var(--bmut)':(()=>{try{return aggCol(p)}catch(e){return'var(--bmut)'}})()}
-function ordBills(){if(!D.pp)return[];const k=D.pp.rows.length+'|'+V.ppm2+'|'+JSON.stringify(ADJ.dagg||{})+JSON.stringify(ADJ.ppch||{})+JSON.stringify(ADJ.ppm||{});if(OBC&&OBC.pp===D.pp&&OBC.k==k)return OBC.B;ppAnn();const by={},om=outletMap();
-for(const r of D.pp.rows){if(!r.inv)continue;let b=by[r.inv];if(!b)b=by[r.inv]={ok2:r.ok2||'',id:r.inv,no:String(r.inv).split('#').pop(),pos:r.pos,ol:(r.ok2&&om[r.ok2])||r.pos,br:r.br,d:r.d,hr:r.hr,ch:r.ch,plat:ordPlat(r),pay:r.pay,srv:r.srv,tbl:r.tbl,cov:0,it:[],qty:0,sub:0,disc:0,tax:0,tot:0,v:0,ok:0,can:0,comp:0};
+const ordKey=()=>D.pp.rows.length+'|'+V.ppm2+'|'+JSON.stringify(ADJ.dagg||{})+JSON.stringify(ADJ.ppch||{})+JSON.stringify(ADJ.ppm||{});
+function ordBills(){if(!D.pp)return[];const k=ordKey();if(OBC&&OBC.pp===D.pp&&OBC.k==k)return OBC.B;return ordWork(k)}
+// the list is built in one go when it is opened, or in short pieces while nobody taps (ms: stop after that long, go on next time)
+let OBW=null;function ordWork(k,ms){ppAnn();if(!OBW||OBW.pp!==D.pp||OBW.k!=k||OBW.R!==D.pp.rows)OBW={pp:D.pp,R:D.pp.rows,k,i:0,by:{}};const t0=performance.now(),by=OBW.by,om=outletMap(),R=OBW.R;
+for(;OBW.i<R.length;OBW.i++){if(ms&&!(OBW.i%2000)&&performance.now()-t0>ms)return null;const r=R[OBW.i];if(!r.inv)continue;let b=by[r.inv];if(!b)b=by[r.inv]={ok2:r.ok2||'',id:r.inv,no:String(r.inv).split('#').pop(),pos:r.pos,ol:(r.ok2&&om[r.ok2])||r.pos,br:r.br,d:r.d,hr:r.hr,ch:r.ch,plat:ordPlat(r),pay:r.pay,srv:r.srv,tbl:r.tbl,cov:0,it:[],qty:0,sub:0,disc:0,tax:0,tot:0,v:0,ok:0,can:0,comp:0};
 b.it.push({n:r.item,q:r.qty||0,v:ordVal(r),st:r.st,vr:r.vr});if(r.st=='cancelled'){b.can++;continue}if(r.st=='complimentary')b.comp++;else b.ok++;b.qty+=r.qty||0;b.sub+=r.sub||0;b.disc+=r.disc||0;b.tax+=r.tax||0;b.tot+=r.tot||0;b.v+=ordVal(r);b.cov=Math.max(b.cov,r.cov||0)}
-const B=Object.values(by);for(const b of B)b.st=b.ok?'success':b.comp?'complimentary':'cancelled';B.sort((a,c)=>a.d<c.d?1:a.d>c.d?-1:(c.hr||0)-(a.hr||0)||(+c.no||0)-(+a.no||0));OBC={pp:D.pp,k,B};return B}
+const B=Object.values(by);for(const b of B)b.st=b.ok?'success':b.comp?'complimentary':'cancelled';B.sort((a,c)=>a.d<c.d?1:a.d>c.d?-1:(c.hr||0)-(a.hr||0)||(+c.no||0)-(+a.no||0));OBC={pp:D.pp,k,B};OBW=null;return B}
 // ---- filters ----
 // dates and brand come from the dashboard's own filter bar; days follow Petpooja, which can run ahead of the Swiggy and Zomato sheets
 function ordRange(){const L=D.pp?D.pp.dates:[];if(!L.length)return['',''];if(V.range)return[L[Math.max(0,L.length-V.range)],L.at(-1)];let a=V.from||L[0],b=V.to||L.at(-1);if(a>b)[a,b]=[b,a];return[a,b]}
@@ -6417,7 +6422,7 @@ ${row('Bills',x=>x.length,n3)}${row('Share of sales',(x,s)=>pc3(s.v,a.v+w.v),v=>
 // ---------- 5 · slot pressure: how full the tables are, hour by hour ----------
 function dnSlots(B,C){const tb=B.filter(b=>b.tbl&&b.hr!=null);if(tb.length<20)return'';const om=outletMap(),olT={};for(const b of tb){const k=b.ok||b.pos;(olT[k]=olT[k]||new Set()).add(b.tbl)}
 const tables=sm(Object.values(olT).map(s=>s.size)),W=[0,1,2,3,4,5,6],hrs=[...new Set(tb.map(b=>b.hr))].sort((a,b)=>a-b).filter(h=>h>=7),nd=W.map(w=>C.ds.filter(d=>wdx(d)==w).length);
-const cell=(w,h)=>{if(!nd[w])return null;const x=tb.filter(b=>wdx(b.d)==w&&b.hr==h);const u=new Set(x.map(b=>b.d+'|'+(b.ok||b.pos)+'|'+b.tbl)).size/nd[w];return 100*u/tables};
+const TS={};for(const b of tb){const k=wdx(b.d)+'|'+b.hr;(TS[k]=TS[k]||new Set()).add(b.d+'|'+(b.ok||b.pos)+'|'+b.tbl)}const cell=(w,h)=>{if(!nd[w])return null;const x=TS[w+'|'+h];return 100*((x?x.size:0)/nd[w])/tables};
 const bkc={};if(MAILS){const BK=MAILS.filter(o=>o.ty=='Booking'&&!o.cx&&o.slot&&o.d>=C.ds[0]&&o.d<=C.ds.at(-1)&&mFl(o));for(const o of BK){const k=wdx(o.d)+'|'+d3hr(o.slot);bkc[k]=(bkc[k]||0)+1}}
 let top=[0,0,0];W.forEach(w=>hrs.forEach(h=>{const v=cell(w,h)||0;if(v>top[2])top=[w,h,v]}));const lab=h=>(h%12||12)+(h<12?'am':'pm');
 const turns=Object.entries(dgrp(tb,b=>om[b.ok]||b.pos)).map(([l,x])=>{const t=new Set(x.map(b=>b.tbl)).size,lu=x.filter(b=>b.hr<17).length,dn=x.filter(b=>b.hr>=17).length;return{l,t,lu:lu/t/C.ds.length,dn:dn/t/C.ds.length}});
@@ -6428,7 +6433,7 @@ return t3sec('dn-slots','How full the tables are',`Tables billed in each hour, a
 // ---------- 6 · covers and spend per head by day part, weekday and outlet ----------
 function dnDayparts(B,C){const x=B.filter(b=>b.cov>0&&b.v>0&&b.hr!=null);if(x.length<20)return'';const PT=DPART.map(p=>p[0]).filter(p=>x.some(b=>dpart(b.hr)==p)),om=outletMap(),W=[0,1,2,3,4,5,6],nd=W.map(w=>C.ds.filter(d=>wdx(d)==w).length);
 const ol=Object.entries(dgrp(x,b=>om[b.ok]||b.pos)).sort((a,b)=>b[1].length-a[1].length);
-const cellW=(w,p)=>{const y=x.filter(b=>wdx(b.d)==w&&dpart(b.hr)==p);const cv=sm(y.map(b=>b.cov))||0;return{cv:nd[w]?cv/nd[w]:0,pc:cv?sm(y.map(b=>b.v))/cv:null}};const all=W.flatMap(w=>PT.map(p=>cellW(w,p).pc||0)),mx=Math.max(1,...all);
+const CW={};for(const b of x){const k=wdx(b.d)+'|'+dpart(b.hr),y=CW[k]=CW[k]||{c:0,v:0};y.c+=b.cov;y.v+=b.v}const cellW=(w,p)=>{const y=CW[w+'|'+p],cv=y?y.c:0;return{cv:nd[w]?cv/nd[w]:0,pc:cv?y.v/cv:null}};const all=W.flatMap(w=>PT.map(p=>cellW(w,p).pc||0)),mx=Math.max(1,...all);
 return t3sec('dn-dp','Guests and spend per head by time of day',`Covers a day and spend per guest, from bills with covers filled in, ${dPatL(C)}. Breakfast is before 11am, lunch 11–3, afternoon 3–7, dinner 7–11, late night after 11.`,
 mTbl(['l:Outlet',...PT.map(p=>p)],ol.map(([l,y])=>`<tr><td class="t3l">${esc(l)}</td>${PT.map(p=>{const z=y.filter(b=>dpart(b.hr)==p),cv=sm(z.map(b=>b.cov))||0;return`<td>${cv?`<b>${m0(sm(z.map(b=>b.v))/cv)}</b><br><small class="t3mut">${(cv/C.ds.length).toFixed(1)} guests a day</small>`:'—'}</td>`}).join('')}</tr>`))
 +`<h3 class="t3h3">Spend per guest by weekday</h3><div class="t3scroll"><table class="t3hm"><thead><tr><th></th>${PT.map(p=>`<th scope="col">${p}</th>`).join('')}</tr></thead><tbody>${W.map(w=>`<tr><th scope="row">${WDL[w].slice(0,3)}</th>${PT.map(p=>{const c=cellW(w,p);return`<td style="background:color-mix(in srgb,var(--dine) ${c.pc?Math.round(c.pc/mx*80):0}%,transparent);color:${c.pc&&c.pc/mx>.6?'#fff':'inherit'}" title="${WDL[w]} ${p.toLowerCase()}: ${c.pc?m0(c.pc)+' a guest, '+c.cv.toFixed(1)+' guests a day':'no bills'}">${c.pc?m0(c.pc):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`)}
@@ -7970,11 +7975,14 @@ function fitNav(){const n=document.getElementById('nv');if(!n)return;if(!isPhone
  n.classList.remove('nvi');let f=11.5;for(;f>=9.5;f-=.5){n.style.setProperty('--nf',f+'px');if(L.every(l=>l.scrollWidth<=l.parentElement.clientWidth-3))break}
  if(f<9.5)n.classList.add('nvi')}// still too narrow: icons, with a label on the open tab only
 // small text up to a readable size; names that were cut with "…" wrap instead
-function fitText(r){if(innerWidth>1100||!r)return;const min=isPhone()?12:11,S=[],W=[];for(const e of r.querySelectorAll('*')){if(e.ownerSVGElement||e.tagName=='svg'||!e.firstChild)continue;let t=0;for(const c of e.childNodes)if(c.nodeType==3&&c.nodeValue.trim()){t=1;break}if(!t)continue;const s=getComputedStyle(e);if(parseFloat(s.fontSize)<min&&!e.closest('.hstr'))S.push(e);if(s.textOverflow=='ellipsis'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1)W.push(e)}
+// The top of the page is done before it shows; a very long page goes on in short pieces, so a tap on a phone is not kept waiting
+let FTX=0;function fitText(r){if(innerWidth>1100||!r)return;const my=++FTX,min=isPhone()?12:11,A=r.querySelectorAll('*');let i=0;
+ const go=ms=>{const t0=performance.now(),S=[],W=[];for(;i<A.length;i++){if(!(i%100)&&performance.now()-t0>ms)break;const e=A[i];if(e.ownerSVGElement||e.tagName=='svg'||!e.firstChild)continue;let t=0;for(const c of e.childNodes)if(c.nodeType==3&&c.nodeValue.trim()){t=1;break}if(!t)continue;const s=getComputedStyle(e);if(parseFloat(s.fontSize)<min&&!e.closest('.hstr'))S.push(e);if(s.textOverflow=='ellipsis'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1)W.push(e)}
  S.forEach(e=>e.style.setProperty('font-size',min+'px','important'));
  // the size change can cut a few more names, so look again
  S.forEach(e=>{const s=getComputedStyle(e);if(s.textOverflow=='ellipsis'&&e.scrollWidth>e.clientWidth+1)W.push(e)});
- W.forEach(e=>{e.style.setProperty('white-space','normal','important');e.style.setProperty('text-overflow','clip','important');e.style.setProperty('overflow','visible','important');e.style.setProperty('height','auto','important')})}
+ W.forEach(e=>{e.style.setProperty('white-space','normal','important');e.style.setProperty('text-overflow','clip','important');e.style.setProperty('overflow','visible','important');e.style.setProperty('height','auto','important')});
+ if(i<A.length)setTimeout(()=>{if(my==FTX&&r.isConnected)go(30)},30)};go(150)}
 function fitTabs(){document.querySelectorAll('#mn .t3subn,#mn .t3chips,#fb .sg').forEach(u=>{const b=u.querySelector('button.on');if(!b||u.scrollWidth<=u.clientWidth+1)return;const a=b.getBoundingClientRect(),z=u.getBoundingClientRect();if(a.right>z.right-6||a.left<z.left+6)u.scrollLeft+=a.left-z.left-(z.width-a.width)/2})}
 // chart labels: readable at whatever size the chart is drawn; a label that would touch its neighbour is left out
 function fitCharts(r){if(innerWidth>1100||!r)return;for(const g of r.querySelectorAll('svg[viewBox]')){const T=[...g.querySelectorAll('text')];if(!T.length||g.closest('.dn')||g.classList.contains('dn'))continue;const w=g.getBoundingClientRect().width,v=g.viewBox.baseVal.width;if(!w||!v||w/v>.85)continue;const px=11*v/w;let ch=0;for(const t of T)if(parseFloat(getComputedStyle(t).fontSize)<px-.3){t.style.setProperty('font-size',px.toFixed(1)+'px','important');ch=1}
@@ -8200,54 +8208,84 @@ tdy=function(){const per=pmOn();if(per)V.ovf=null;if(!FID.s&&chn()!='dine'||!t3d
 
 // ===== ppyear.js (27 Dec 2026): Petpooja lines live in one private file per year =====
 // The import script makes the files and lists them in the "Petpooja files" tab; the login script says which exist and reads them.
-// Opening the dashboard reads the newest files only. An older file is read when the dates picked reach it, then kept in this
-// browser for good, and read again only if its number of lines changes. With no files listed, everything works from the
+// Opening the dashboard uses the newest months only (ppyEdge), however long the files get, so it stays as fast in two years as
+// today (owner, 29 Dec 2026). Older months, and older files, are added when the dates picked reach them. Every file read is kept
+// in this browser in parts of 20,000 lines, and only the parts a view needs are opened or written again. With no files listed, everything works from the
 // Petpooja tab as before.
-const PPYD=150;// days of Petpooja the dashboard always opens with
-const PPY={files:[],on:new Set(),busy:0,err:0};
+const PPYM=5;// full months of Petpooja the dashboard always opens with, before the newest month
+const PPYP=window.PPYPT||20000;// lines in one saved part
+const PPY={files:[],on:new Set(),lo:'',busy:0,err:0};
 const ppyKey=(id,k)=>id+'|ppy|'+k;
 async function ppyList(){if(!sdOn()||AUTH&&AUTH.lim=='smm')return[];const r=await sdCall({tab:SDT().pp,files:1,count:1});return(r.files||[]).filter(f=>f&&f.k&&f.n>0&&f.from&&f.to).sort((a,b)=>a.to<b.to?-1:a.to>b.to?1:a.from<b.from?-1:1)}
-// the files a view needs: the newest ones until PPYD days are covered, and any that reach the dates asked for
-function ppyPick(F,lo,hi){if(!F.length)return[];const edge=addD(F.at(-1).to,1-PPYD);return F.filter(f=>f.to>=edge||lo&&f.to>=lo&&(!hi||f.from<=hi))}
+// the first day always loaded: the 1st of a month, PPYM full months before the newest one
+function ppyEdge(F){const t=F.at(-1).to,m=+t.slice(0,4)*12+ +t.slice(5,7)-1-PPYM;return`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}-01`}
+// where loading starts for a view, and the files that reach it
+const ppyLo=(F,lo)=>{const e=ppyEdge(F);return lo&&lo<e?lo:e};
+function ppyPick(F,lo){if(!F.length)return[];const a=ppyLo(F,lo);return F.filter(f=>f.to>=a)}
 // the first date the picked view looks at, with the period it is compared with
 function ppyFrom(){if(!V.from)return'';const z=V.to||cday();let lo=addD(V.from,-(ddiff(V.from,z)+1));if(V.pvm=='yoy')lo=[lo,addD(V.from,-366)].sort()[0];return lo}
 const ddiff=(a,b)=>Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/864e5));
 async function ppyRows(k,a,b){const B=12000,J=[];for(let x=a;x<=b;x+=B)J.push([x,Math.min(b,x+B-1)]);let out=[];
 for(let i=0;i<J.length;i+=3){const R=await Promise.all(J.slice(i,i+3).map(([x,y])=>ppTry(()=>sdCall({tab:SDT().pp,part:k,from:x,to:y,cols:22}))));for(const r of R)out=out.concat(r.rows)}
 if(out.length!=b-a+1)throw Error(`the ${k} file sent ${n3(out.length)} of ${n3(b-a+1)} lines`);return out}
+// a line's date as yyyy-mm-dd; '' when it is written in a way that could be read two ways, and then the line is always loaded
+const PPYDM=new Map();function ppyDay(v){let o=PPYDM.get(v);if(o!==undefined)return o;const t=String(v??'').trim();let m;o=/^\d{4}-\d\d-\d\d/.test(t)?t.slice(0,10):(m=t.match(/^(\d\d?)[ -]([A-Za-z]{3})[a-z]*[ -](\d{4})/))?(k=>k<0||k%3?'':`${m[3]}-${String(k/3+1).padStart(2,'0')}-${m[1].padStart(2,'0')}`)('janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())):'';if(PPYDM.size>5000)PPYDM.clear();PPYDM.set(v,o);return o}
+const ppyCol=h=>(h||[]).findIndex(x=>String(x||'').trim().toLowerCase()=='date');
+// a part: its lines, and the first and last day in it
+function ppyPart(a,c){let lo='9999',hi='';for(const r of a){const d=c<0?'':ppyDay(r[c]);if(!d){lo='';hi='9999';break}if(d<lo)lo=d;if(d>hi)hi=d}return{a,n:a.length,lo,hi}}
+const ppyCut=(a,c)=>{const L=[];for(let i=0;i<a.length;i+=PPYP)L.push(ppyPart(a.slice(i,i+PPYP),c));return L};
+// everything about one file is written together, so a closed tab never leaves half of it
+async function ppyKeep(key,M,W){try{const db=await cdbOpen();await new Promise(res=>{const t=db.transaction('raw','readwrite'),st=t.objectStore('raw');for(const i of W)st.put({a:M.parts[i].a,keep:1},key+'|'+i);
+for(let i=M.parts.length;i<(M.was||0);i++)st.delete(key+'|'+i);st.put({v:2,h:M.h,n:M.n,tf:M.tf,t:Date.now(),keep:1,parts:M.parts.map(p=>({n:p.n,lo:p.lo,hi:p.hi}))},key);t.oncomplete=res;t.onerror=res;t.onabort=res})}catch(e){}}
+// what this browser has of a file; a copy saved whole, before 29 Dec 2026, is cut into parts once
+async function ppyHave(key){const C=await cGet(key);if(!C)return null;if(C.v==2)return Object.assign(C,{was:C.parts.length});if(!C.a||C.a.length<2)return null;
+const h=C.a[0],M={h,n:C.a.length-1,tf:C.tf,parts:ppyCut(C.a.slice(1),ppyCol(h)),was:0};await ppyKeep(key,M,M.parts.keys());return M}
+const ppyOpen=async(key,M,i)=>{const p=M.parts[i];if(!p.a){const c=await cGet(key+'|'+i);if(!c||!c.a||c.a.length<p.n)throw Error('part missing');p.a=c.a.slice(0,p.n)}return p.a};
+// the header and every line from `lo` on
+async function ppyLines(key,M,lo){const c=ppyCol(M.h),I=M.parts.map((p,i)=>i).filter(i=>M.parts[i].hi>=lo);await Promise.all(I.map(i=>ppyOpen(key,M,i)));const o=[M.h];for(const i of I){const p=M.parts[i];if(p.lo>=lo)for(const r of p.a)o.push(r);else for(const r of p.a){const d=c<0?'':ppyDay(r[c]);if(!d||d>=lo)o.push(r)}}return o}
 // one file: from this browser when nothing changed, else only its new lines and a recent tail
-async function ppyOne(id,f,newest,full){const key=ppyKey(id,f.k),C=full?null:await cGet(key),have=C&&C.a?C.a.length-1:0;
-if(C&&have==f.n&&!newest)return{a:C.a,got:0};
-let a,got,tf=Date.now();
-if(!have||have>f.n||newest&&Date.now()-(C.tf||0)>CWEEK){a=await ppyRows(f.k,1,f.n+1);got=f.n}
-else{const from=Math.max(2,have+2-CTAIL),R=await ppyRows(f.k,from,f.n+1);a=C.a.slice(0,from-1).concat(R);got=R.length;tf=C.tf}
-await cSet(key,{a,tf,t:Date.now(),keep:1});return{a,got}}
-// reads the files asked for and joins them under one header
-async function ppyRead(id,F,keys,full){const L=F.filter(f=>keys.has(f.k));let a=[],got=0;for(const f of L){const r=await ppyOne(id,f,f===F.at(-1),full);a=a.length?a.concat(r.a.slice(1)):r.a.slice();got+=r.got}
-PPY.files=F;PPY.on=new Set(L.map(f=>f.k));await cSet(id+'|ppi',{files:F,on:[...PPY.on],t:Date.now(),day:cday()});return{a,got}}
+async function ppyOne(id,f,newest,full,lo){const key=ppyKey(id,f.k);let M=full?null:await ppyHave(key),got=0;
+if(M&&M.n==f.n&&!newest)try{return{a:await ppyLines(key,M,lo),got:0}}catch(e){M=null}
+if(M&&M.n>f.n)M=null;
+if(M)try{// once a week the months in use are read again in full, to catch edits; otherwise the last lines
+const wk=Date.now()-(M.tf||0)>CWEEK,c=ppyCol(M.h),st=[];let x=0;for(const p of M.parts){st.push(x);x+=p.n}
+const from=Math.max(0,M.n-CTAIL);let i0=st.findLastIndex(q=>q<=from);if(wk){const q=M.parts.findIndex(p=>p.hi>=lo);if(q>=0)i0=Math.min(i0,q)}const a0=wk?st[i0]:from,R=await ppyRows(f.k,a0+2,f.n+1);got=R.length;
+const head=a0>st[i0]?(await ppyOpen(key,M,i0)).slice(0,a0-st[i0]):[],N=ppyCut(head.concat(R),c);M.parts=M.parts.slice(0,i0).concat(N);M.n=f.n;if(wk)M.tf=Date.now();
+await ppyKeep(key,M,N.map((_,i)=>i0+i));return{a:await ppyLines(key,M,lo),got}}catch(e){if(e.message!='part missing')throw e;M=null}
+const a=await ppyRows(f.k,1,f.n+1),old=await cGet(key),h=a[0];got=f.n;M={h,n:a.length-1,tf:Date.now(),parts:ppyCut(a.slice(1),ppyCol(h)),was:old&&old.parts?old.parts.length:0};
+await ppyKeep(key,M,M.parts.keys());return{a:await ppyLines(key,M,lo),got}}
+// reads the files that reach `lo` and joins them under one header
+// (calm: only show older months, without asking the sheet for new lines)
+async function ppyRead(id,F,lo,full,calm){lo=ppyLo(F,lo);const L=ppyPick(F,lo);let a=[],got=0;for(const f of L){const r=await ppyOne(id,f,!calm&&f===F.at(-1),full,lo);if(a.length)for(let i=1;i<r.a.length;i++)a.push(r.a[i]);else a=r.a;got+=r.got}
+PPY.files=F;PPY.on=new Set(L.map(f=>f.k));PPY.lo=lo;await cSet(id+'|ppi',{files:F,on:[...PPY.on],lo,t:Date.now(),day:cday()});return{a,got}}
 const PPYSRC='Login service (yearly files)';
 function ppyPut(a){PPRAW=a;put('pp',a);D.pp.src=PPYSRC}
+// nothing new since the copy on the page: only the tail was read again and it is the same, so there is nothing to work out again
+function ppySame(a,got){if(!D.pp||!PPRAW||got>CTAIL||a.length!=PPRAW.length||D.pp.src!=PPYSRC)return false;const t=x=>JSON.stringify([x[0],x[1],x.slice(-CTAIL-1)]);return t(a)==t(PPRAW)}
 // the saved copy, for opening at once
-async function ppyBoot(id){const m=await cGet(id+'|ppi');if(m&&m.files){let a=[],ok=1;for(const k of m.on){const c=await cGet(ppyKey(id,k));if(!c||!c.a){ok=0;break}a=a.length?a.concat(c.a.slice(1)):c.a.slice()}
-if(ok&&a.length){PPY.files=m.files;PPY.on=new Set(m.on);return{a,t:m.t,day:m.day,src:PPYSRC}}}return cGet(id+'|pp')}
-{const _s=ppSmart;ppSmart=async function(id,C,full){const t0=performance.now(),F=await ppyList();if(!F.length){PPY.files=[];PPY.on=new Set();return _s.apply(this,arguments)}
-PPD=[];const keys=new Set(ppyPick(F,ppyFrom(),V.to).map(f=>f.k)),{a,got}=await ppyRead(id,F,keys,full);ppyPut(a);PPY.err=0;cSet(id+'|pp',null);
+async function ppyBoot(id){const m=await cGet(id+'|ppi');if(m&&m.files&&m.files.length){let a=[];const lo=ppyLo(m.files,''),on=ppyPick(m.files,'').map(f=>f.k);try{for(const k of on){const M=await ppyHave(ppyKey(id,k));if(!M)throw Error('part missing');const r=await ppyLines(ppyKey(id,k),M,lo);if(a.length)for(let i=1;i<r.length;i++)a.push(r[i]);else a=r}}catch(e){a=[]}
+if(a.length>1){PPY.files=m.files;PPY.on=new Set(on);PPY.lo=lo;return{a,t:m.t,day:m.day,src:PPYSRC}}}return cGet(id+'|pp')}
+{const _s=ppSmart;ppSmart=async function(id,C,full){const t0=performance.now(),F=await ppyList();if(!F.length){PPY.files=[];PPY.on=new Set();PPY.lo='';return _s.apply(this,arguments)}
+PPD=[];const{a,got}=await ppyRead(id,F,ppyFrom(),full);if(!ppySame(a,got))ppyPut(a);PPY.err=0;cSet(id+'|pp',null);
 CINFO.pp={how:got?`${n3(got)} lines read from ${[...PPY.on].join(', ')}`:'nothing new to read',n:D.pp.rows.length,ms:performance.now()-t0};PPD.push(`${n3(a.length-1)} lines from ${[...PPY.on].join(', ')}, ${n3(got)} read now`)}}
-{const _p=sdPP;sdPP=async function(){const F=await ppyList();if(!F.length)return _p.apply(this,arguments);return(await ppyRead(sheetId(),F,new Set(ppyPick(F,ppyFrom(),V.to).map(f=>f.k)),1)).a}}
-// ---- older files, when the dates picked reach them ----
-async function ppyMore(keys){if(PPY.busy||SYNC.busy)return;PPY.busy=1;const L=[...keys].join(', ');msg(`Loading Petpooja ${L}…`);
-try{const{a}=await ppyRead(sheetId(),PPY.files,new Set([...PPY.on,...keys]));ppyPut(a);PPY.err=0;PPY.busy=0;finalize();msg(`Petpooja ${L} loaded`)}catch(e){PPY.busy=0;PPY.err=1;msg(`Petpooja ${L} could not be read: ${e.message}`,1)}}
-const ppyOff=()=>PPY.files.filter(f=>!PPY.on.has(f.k));
-function ppyAll(){PPY.err=0;ppyMore(ppyOff().map(f=>f.k))}
-function ppyNeed(){if(!D.pp||PPY.busy||PPY.err||SYNC.busy||!V.from||!ppyOff().length)return;const k=ppyPick(PPY.files,ppyFrom(),V.to).filter(f=>!PPY.on.has(f.k)).map(f=>f.k);if(k.length)setTimeout(()=>ppyMore(k),0)}
+{const _p=sdPP;sdPP=async function(){const F=await ppyList();if(!F.length)return _p.apply(this,arguments);return(await ppyRead(sheetId(),F,ppyFrom(),1)).a}}
+// ---- older months, when the dates picked reach them ----
+async function ppyMore(lo){if(PPY.busy||SYNC.busy)return;PPY.busy=1;const L='from '+ppyD(lo<ppyFirst()?ppyFirst():lo);msg(`Loading Petpooja ${L}…`);
+try{const{a}=await ppyRead(sheetId(),PPY.files,lo,0,1);ppyPut(a);PPY.err=0;PPY.busy=0;finalize();msg(`Petpooja ${L} loaded`)}catch(e){PPY.busy=0;PPY.err=1;msg(`Petpooja ${L} could not be read: ${e.message}`,1)}}
+const ppyFirst=()=>PPY.files.map(f=>f.from).sort()[0]||'';
+// are there lines older than the ones loaded?
+const ppyOff=()=>!!PPY.lo&&ppyFirst()<PPY.lo;
+function ppyAll(){PPY.err=0;ppyMore(ppyFirst())}
+// two more months are added than asked for, so stepping back a month does not load again
+function ppyNeed(){if(!D.pp||PPY.busy||PPY.err||SYNC.busy||!V.from||!ppyOff())return;const lo=ppyFrom();if(lo&&lo<PPY.lo)setTimeout(()=>ppyMore(addD(lo.slice(0,8)+'01',-59).slice(0,8)+'01'),0)}
 const ppyD=d=>t3short(d)+' '+d.slice(0,4);
 // with every date shown, say where Petpooja starts and offer the rest
-function ppyNote(){const mn=document.getElementById('mn'),L=ppyOff();if(!mn||!D.pp||!L.length||V.from||V.range||['chk','mkt','tdy'].includes(V.tab)||mn.querySelector('.ppyn'))return;const h=mn.querySelector(':scope>header.t3pg');
-const t=`<p class="t3sub ppyn">Petpooja is loaded from ${ppyD(D.pp.dates[0])}. <button type="button" class="t3lnk" onclick="ppyAll()" ${PPY.busy?'disabled':''}>${PPY.busy?'Loading…':'Load from '+ppyD(PPY.files.map(f=>f.from).sort()[0])}</button></p>`;h?h.insertAdjacentHTML('afterend',t):mn.insertAdjacentHTML('afterbegin',t)}
+function ppyNote(){const mn=document.getElementById('mn'),L=ppyOff();if(!mn||!D.pp||!L||V.from||V.range||['chk','mkt','tdy'].includes(V.tab)||mn.querySelector('.ppyn'))return;const h=mn.querySelector(':scope>header.t3pg');
+const t=`<p class="t3sub ppyn">Petpooja is loaded from ${ppyD(D.pp.dates[0])}. <button type="button" class="t3lnk" onclick="ppyAll()" ${PPY.busy?'disabled':''}>${PPY.busy?'Loading…':'Load from '+ppyD(ppyFirst())}</button></p>`;h?h.insertAdjacentHTML('afterend',t):mn.insertAdjacentHTML('afterbegin',t)}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);try{ppyNeed();ppyNote()}catch(e){console.error(e)}return o}}
 {const _c=cacheCard;cacheCard=function(){const h=_c.apply(this,arguments);if(!PPY.files.length)return h;
-return h+`<section class="t3p" id="sec-ppy"><div class="t3ph"><h2>Petpooja files</h2></div><p class="t3sub">One private file per year, made by the daily import. The newest are read when the dashboard opens. An older year is read when you pick its dates, then kept in this browser.</p>
-<div class="t3scroll"><table class="t3tb"><thead><tr><th scope="col">File</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Lines</th><th scope="col">In use now</th></tr></thead><tbody>${PPY.files.map(f=>`<tr><th scope="row">Petpooja ${esc(f.k)}</th><td class="t3l">${esc(ppyD(f.from))}</td><td class="t3l">${esc(ppyD(f.to))}</td><td class="t3num">${n3(f.n)}</td><td class="t3l">${PPY.on.has(f.k)?'Yes':'When needed'}</td></tr>`).join('')}</tbody></table></div></section>`}}
+return h+`<section class="t3p" id="sec-ppy"><div class="t3ph"><h2>Petpooja files</h2></div><p class="t3sub">One private file per year, made by the daily import. The dashboard opens with the newest month and the ${PPYM} before it, so it stays quick as the files grow. Older months are added when you pick their dates.</p>
+<div class="t3scroll"><table class="t3tb"><thead><tr><th scope="col">File</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Lines</th><th scope="col">In use now</th></tr></thead><tbody>${PPY.files.map(f=>`<tr><th scope="row">Petpooja ${esc(f.k)}</th><td class="t3l">${esc(ppyD(f.from))}</td><td class="t3l">${esc(ppyD(f.to))}</td><td class="t3num">${n3(f.n)}</td><td class="t3l">${!PPY.on.has(f.k)?'When needed':f.from<PPY.lo?'From '+esc(ppyD(PPY.lo)):'Yes'}</td></tr>`).join('')}</tbody></table></div></section>`}}
 
 // ===== Crash guard: one broken part never takes the page down =====
 // 1) every function that draws a block of the page is wrapped: if it throws, that block becomes a small "couldn't load" card
@@ -8849,11 +8887,14 @@ function secCat(k){k=String(k||'').toLowerCase();if(/sec-src|sec-ppm|number clea
 function mmHv(e){const w=e.currentTarget,tp=w.querySelector('.tp'),t=e.target;if(!t||!t.dataset||t.dataset.i==null){if(e.type!='pointerdown')tp.hidden=true;return}const x=(window.MMD||[])[+t.dataset.i];if(!x)return;const mc={cur:1},Q=window.MMQ||{};
 tp.innerHTML=tipTable(esc(x.item),esc(x.c),[],[['Net sales',fmt(x.net,mc),x.sh.toFixed(1)+'% of item sales'],['Quantity sold',String(Math.round(x.q)),''],['Orders',String(x.o),''],['Average price',fmt(x.ap,mc),''],['Discount',x.dp.toFixed(1)+'%','']].map(([n,a,s])=>({n,c:[[a,tsm(s)]]})),(Q[x.qd]||[''])[0]);
 tp.hidden=false;const wr=w.getBoundingClientRect(),[l,tt]=tipPos(e.clientX-wr.left,e.clientY-wr.top,tp.offsetWidth,tp.offsetHeight,wr.width,wr.height);tp.style.left=l+'px';tp.style.top=tt+'px'}
-function ppInsCard(){if(!D.pp)return'';const R=ppSel({ch:false,pos:false,pf:true}).filter(r=>r.st!='cancelled');if(!R.length)return`<div class="c"><h2>Menu insights from Petpooja</h2><p class="mut">No Petpooja bill lines for these filters. Petpooja has ${dm(D.pp.dates[0])} – ${dm(D.pp.dates.at(-1))}.</p></div>`;
-const mc={cur:1},I={},inv={},hrs={};let net=0,compV=0,compQ=0;const onl=c=>c=='swiggy'||c=='zomato';
-for(const r of R){const nt=r.sub-r.disc,x=I[r.item]=I[r.item]||{q:0,net:0,sub:0,disc:0,on:0,dn:0,pOn:[0,0],pDn:[0,0],byD:{}};x.q+=r.qty;x.net+=nt;x.sub+=r.sub;x.disc+=onl(r.ch)?r.disc:0;x.byD[r.d]=(x.byD[r.d]||0)+r.qty;
+let PPAG=null;function ppInsAgg(R,ms){PPAG=PPAG||new WeakMap();let A=PPAG.get(R);if(!A)PPAG.set(R,A={I:{},inv:{},hrs:{},net:0,compV:0,compQ:0,i:0,j:0,pr:{},S:null,ok:0});if(A.ok)return A;const t0=performance.now(),onl=c=>c=='swiggy'||c=='zomato',{I,inv,hrs,pr}=A;
+while(A.i<R.length){const e=Math.min(R.length,A.i+2000);for(;A.i<e;A.i++){const r=R[A.i];const nt=r.sub-r.disc,x=I[r.item]=I[r.item]||{q:0,net:0,sub:0,disc:0,on:0,dn:0,pOn:[0,0],pDn:[0,0],byD:{}};x.q+=r.qty;x.net+=nt;x.sub+=r.sub;x.disc+=onl(r.ch)?r.disc:0;x.byD[r.d]=(x.byD[r.d]||0)+r.qty;
 if(onl(r.ch)){x.on+=r.qty;if(r.price){x.pOn[0]+=r.price*r.qty;x.pOn[1]+=r.qty}x.subOn=(x.subOn||0)+r.sub}else if(r.ch=='dine'){x.dn+=r.qty;if(r.price){x.pDn[0]+=r.price*r.qty;x.pDn[1]+=r.qty}}
-net+=nt;if(r.st=='complimentary'){compQ+=r.qty;compV+=r.price*r.qty}(inv[r.inv]=inv[r.inv]||new Set()).add(r.item);if(r.hr!=null){const k=(onl(r.ch)?'d':r.ch=='dine'?'i':'o')+r.hr;hrs[k]=(hrs[k]||0)+nt}}
+A.net+=nt;if(r.st=='complimentary'){A.compQ+=r.qty;A.compV+=r.price*r.qty}(inv[r.inv]=inv[r.inv]||new Set()).add(r.item);if(r.hr!=null){const k=(onl(r.ch)?'d':r.ch=='dine'?'i':'o')+r.hr;hrs[k]=(hrs[k]||0)+nt}}if(ms&&performance.now()-t0>ms)return null}
+if(!A.S)A.S=Object.values(inv);while(A.j<A.S.length){const e=Math.min(A.S.length,A.j+500);for(;A.j<e;A.j++){const a=[...A.S[A.j]].sort();if(a.length<2||a.length>12)continue;for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++){const k=a[x]+'|||'+a[y];pr[k]=(pr[k]||0)+1}}if(ms&&performance.now()-t0>ms)return null}
+A.inv=A.S=null;A.ok=1;return A}
+function ppInsCard(){if(!D.pp)return'';const R=ppSel({ch:false,pos:false,pf:true});if(!R.length)return`<div class="c"><h2>Menu insights from Petpooja</h2><p class="mut">No Petpooja bill lines for these filters. Petpooja has ${dm(D.pp.dates[0])} – ${dm(D.pp.dates.at(-1))}.</p></div>`;
+const mc={cur:1},{I,hrs,net,compV,compQ,pr}=ppInsAgg(R);
 const L=Object.entries(I).map(([n,x])=>Object.assign(x,{n})).sort((a,b)=>b.net-a.net),o=[],it=n=>`<b>${esc(n)}</b>`;
 if(L.length){const t10=sm(L.slice(0,10).map(x=>x.net));o.push(['ok',`${it(L[0].n)} is the top seller at ${fmt(L[0].net,mc)} (${(L[0].net/net*100).toFixed(1)}% of item sales). The top 10 items make up ${(t10/net*100).toFixed(0)}% of sales across ${L.length} items sold.`])}
 const DS=[...new Set(R.map(r=>r.d))].sort();if(DS.length>=4){const h1=DS.slice(0,Math.floor(DS.length/2)),h2=DS.slice(Math.floor(DS.length/2)),pd2=(x,a)=>sm(a.map(d=>x.byD[d]||0))/a.length,mv=L.filter(x=>x.q>=10).map(x=>{const a=pd2(x,h1),b=pd2(x,h2);return{n:x.n,a,b,g:a?(b-a)/a*100:null}}).filter(x=>x.g!=null&&x.a>=2&&x.b>=1).sort((p,q)=>q.g-p.g);
@@ -8863,12 +8904,12 @@ const dsk=L.filter(x=>x.on>=10&&x.subOn).map(x=>({n:x.n,p:x.disc/x.subOn*100})).
 const sk=L.filter(x=>x.q>=15),onS=sk.filter(x=>x.on/x.q>=.85).slice(0,3),dnS=sk.filter(x=>x.dn/x.q>=.85).slice(0,3);if(onS.length||dnS.length)o.push(['ok',`${onS.length?'Almost only ordered online: '+onS.map(x=>it(x.n)).join(', ')+'. ':''}${dnS.length?'Almost only ordered in-house: '+dnS.map(x=>it(x.n)).join(', ')+'. ':''}Worth checking where each is listed and promoted.`]);
 const slow=L.filter(x=>x.q<=2);if(slow.length)o.push(['wn',`${slow.length} items (${(slow.length/L.length*100).toFixed(0)}% of those sold) sold 2 or fewer in this period, bringing in ${fmt(sm(slow.map(x=>x.net)),mc)} together. Candidates for a menu clean-up.`]);
 const pk=p=>{const e=Object.entries(hrs).filter(([k])=>k[0]==p).sort((a,b)=>b[1]-a[1])[0];return e?+e[0].slice(1):null},hd=pk('d'),hi2=pk('i'),hh=x=>`${x%12||12}${x<12?' am':' pm'}–${(x+1)%12||12}${x+1<12||x+1==24?' am':' pm'}`;if(hd!=null||hi2!=null)o.push(['ok',`Busiest hour: ${hd!=null?'delivery '+hh(hd):''}${hd!=null&&hi2!=null?', ':''}${hi2!=null?'dine-in '+hh(hi2):''} (by item sales).`]);
-const pr={};for(const s of Object.values(inv)){const a=[...s].sort();if(a.length<2||a.length>12)continue;for(let x=0;x<a.length;x++)for(let y=x+1;y<a.length;y++){const k=a[x]+'|||'+a[y];pr[k]=(pr[k]||0)+1}}const tp2=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,3);if(tp2.length)o.push(['ok',`Often ordered together: ${tp2.map(([k,n])=>{const[a,b]=k.split('|||');return`${it(a)} + ${it(b)} (${n} orders)`}).join(', ')}. Good candidates for combos.`]);
+const tp2=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,3);if(tp2.length)o.push(['ok',`Often ordered together: ${tp2.map(([k,n])=>{const[a,b]=k.split('|||');return`${it(a)} + ${it(b)} (${n} orders)`}).join(', ')}. Good candidates for combos.`]);
 if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), worth ${fmt(compV,mc)} at menu price.`]);
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?4ccb2b85"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?403593c3"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -9062,7 +9103,7 @@ function offSec(c){const st=xtState(['Discount Planner','Offer Calendar']);if(st
 /* 19 Dec 2026: the Offers tab (Discount Planner and Offer Calendar) was removed at the owner's request */if(typeof V!='undefined'&&V.outv==='offers')V.outv='ov';
 
 // ---------- shared dish key (same rules as the Food Cost Inputs sheet) ----------
-const u9key=s=>String(s||'').toLowerCase().replace(/\[\s*o\s*\]/g,' ').replace(/biriyani/g,'biryani').replace(/mandhi/g,'mandi').replace(/parotta/g,'porotta').replace(/rotti/g,'roti').replace(/[^a-z0-9]+/g,' ').trim();
+const U9KM=new Map(),u9key=s=>{let v=U9KM.get(s);if(v===undefined){if(U9KM.size>2e4)U9KM.clear();U9KM.set(s,v=u9key0(s))}return v},u9key0=s=>String(s||'').toLowerCase().replace(/\[\s*o\s*\]/g,' ').replace(/biriyani/g,'biryani').replace(/mandhi/g,'mandi').replace(/parotta/g,'porotta').replace(/rotti/g,'roti').replace(/[^a-z0-9]+/g,' ').trim();
 const U9CN={},u9cat=s=>{const c=String(s||'').replace(/\[\s*(o|cd|mh)\s*\]/gi,'').replace(/\s+/g,' ').trim()||'Other',k=c.toLowerCase().replace(/biriyani/g,'biryani').replace(/mandhi/g,'mandi').replace(/[^a-z0-9]+/g,' ').trim();return U9CN[k]||(U9CN[k]=c)};
 function u9brand(r){if(r.ch=='dine')return'Dine-in';const a=String(r.area||'').toLowerCase(),p=ppn(r.pos);if(/habibi/.test(a))return'Habibi';if(/canteen/.test(a)||/vasantkunj/.test(p)||p=='mahabellycanteen')return'Canteen';return'Mahabelly'}
 const U9CH={dine:'Dine-in',zomato:'Zomato',swiggy:'Swiggy'};
@@ -10135,9 +10176,9 @@ function fcSec(){if(!D.pp)return'<div class="c empty">Food cost needs the Petpoo
 // lmBuild: dates, brand and outlet now come from the top bar (19 Dec 2026)
 function lmBuild(){const c=perDs(),L0=D.pp.dates,last=L0.at(-1),first=L0[0];let end=c.ds.at(-1)>last?last:c.ds.at(-1),start=c.ds[0]<first?first:c.ds[0];if(start>end)start=end;
  const days=Math.round((new Date(end)-new Date(start))/864e5)+1,wk=Math.max(1,Math.round(days/7)),s8=addD(end,-7*8+1),rows=u9rows(s8<start?s8:start,end).filter(r=>r.st=='success'&&bOk(r.br)&&(V.outlet=='all'||oOk(r.ok2)));
- const F=XT['Item Costs']&&XT['Item Map']?u9fcData():null;const brs={},I={};const prev0=addD(start,-7*4),inP=r=>r.d>=start,ch=V.lmc||'all';
+ const F=XT['Item Costs']&&XT['Item Map']?u9fcData():null;const brs={},I={};const prev0=addD(start,-7*4),inP=r=>r.d>=start,ch=V.lmc||'all',e28=addD(end,-28),e56=addD(end,-56);
  for(const r of rows){const b=u9brand(r);if(ch!='all'&&r.ch!=ch)continue;const k=b+'|'+u9key(r.item0||r.item);const it=I[k]=I[k]||{k,b,nm:{},cat:{},q:0,ns:0,g:0,pr:{dine:{},zomato:{},swiggy:{}},po:{},wk:{},l4:0,p4:0,vr:new Set(),fc:0,fq:0};
-  const w=u9wk(r.d);it.wk[w]=(it.wk[w]||0)+r.qty;if(r.d>addD(end,-28))it.l4+=r.qty;else if(r.d>addD(end,-56))it.p4+=r.qty;if(!inP(r))continue;
+  const w=u9wk(r.d);it.wk[w]=(it.wk[w]||0)+r.qty;if(r.d>e28)it.l4+=r.qty;else if(r.d>e56)it.p4+=r.qty;if(!inP(r))continue;
   it.nm[r.item0||r.item]=(it.nm[r.item0||r.item]||0)+r.qty;it.cat[u9cat(r.cat)]=(it.cat[u9cat(r.cat)]||0)+r.qty;it.q+=r.qty;it.ns+=(r.sub||0)-(r.disc||0);it.g+=(r.sub||0);if(r.vr)it.vr.add(r.vr);
   if(U9CH[r.ch]&&r.price){const P=it.pr[r.ch];P[r.price]=(P[r.price]||0)+r.qty;const po=r.ch+'|'+r.pos;it.po[po]=it.po[po]||{};it.po[po][r.price]=(it.po[po][r.price]||0)+r.qty}
   if(F){const x=u9cost(F,r);if(x.c!=null){it.fc+=x.c*r.qty;it.fq+=r.qty}}}
@@ -10665,10 +10706,10 @@ function fnRefunds(A){const camp={};for(const l of FN.Charges.concat(A.Charges))
 const fnObj=(t,r)=>{const o={};FNT[t].forEach((c,i)=>o[c]=FNNUM.has(c)?(r[i]===''||r[i]==null?(c=='said'?'':0):+r[i]):String(r[i]??''));return o},fnRow=(t,o)=>FNT[t].map(c=>o[c]==null?'':o[c]);
 // ---------- the private workbook ----------
 const fnCall=b=>authCall(Object.assign({token:authTok()},typeof isSuper=='function'&&isSuper()&&saOrg()?{org:saOrg().name}:{},b));
-async function fnLoad(){if(FN.state=='busy')return;FN.state='busy';FN.err='';try{if(!authUrl()||!AUTH){FN.mode='mem';FN.state='ok';render();return}const i=await fnCall({action:'fin_info'});
+async function fnLoad(quiet){if(FN.state=='busy')return;FN.state='busy';FN.err='';try{if(!authUrl()||!AUTH){FN.mode='mem';FN.state='ok';render();return}const i=await fnCall({action:'fin_info'});
   if(!i||!i.ok){if(i&&/unknown action/i.test(i.error||'')){FN.mode='old';FN.state='ok'}else{FN.err=(i&&i.error)||'The login service did not answer.';FN.state='err'}render();return}
   FN.mode='srv';const jobs=[];for(const t in FNT){const n=(i.n||{})[t]||0;FN[t]=[];for(let a=0;a<n;a+=5000)jobs.push([t,a])}
-  const got={};await Promise.all(jobs.map(async([t,a])=>{const r=await sdTry(()=>fnCall({action:'fin_get',tab:t,from:a,n:5000}));if(!r||!r.ok)throw Error((r&&r.error)||'The login service did not answer.');got[t+a]=r.rows}));for(const[t,a]of jobs)for(const r of got[t+a])FN[t].push(fnObj(t,r));fnTidy();FN.state='ok'}catch(e){FN.err=e.message;FN.state='err'}render()}
+  const got={};await Promise.all(jobs.map(async([t,a])=>{const r=await sdTry(()=>fnCall({action:'fin_get',tab:t,from:a,n:5000}));if(!r||!r.ok)throw Error((r&&r.error)||'The login service did not answer.');got[t+a]=r.rows}));for(const[t,a]of jobs)for(const r of got[t+a])FN[t].push(fnObj(t,r));fnTidy();FN.state='ok'}catch(e){FN.err=e.message;FN.state='err'}if(!quiet||V.tab=='mon'||V.tab=='tdy')render()}
 async function fnSave(R){if(FN.mode!='srv')return;for(const t of['Orders','Charges','Payouts','Bank','Files']){const L=(R[t]||[]).map(x=>fnRow(t,x));for(let a=0;a<L.length;a+=2000){const r=await fnCall({action:'fin_put',tab:t,rows:L.slice(a,a+2000)});if(!r||!r.ok)throw Error((r&&r.error)||'the login service did not answer')}}}
 // ---------- adding files: read, show, then save ----------
 async function fnAdd(files){const L=[...files||[]];if(!L.length)return;FNQ={L:[],busy:1,n:L.length};fnDlg();for(const f of L){const x={name:f.name};FNQ.L.push(x);fnDlg();await new Promise(r=>setTimeout(r,20));try{const r=await fnRead(f);if(r.pack){x.R={};for(const t in FNT)x.R[t]=(r.pack[t]||[]).map(a=>fnObj(t,a));x.ty='Starter file';x.inf=`${n3(x.R.Files.length)} files checked earlier, ${n3(x.R.Orders.length)} orders`;}else{x.r=r;x.R=fnRecs(r,f.name);x.ty=FNFT[r.ty];const o=x.R.Files[0];x.old=FN.Files.some(q=>q.k==o.k);x.inf=(r.n?`${n3(r.n)} payments`:r.O.length?`${n3(r.O.length)} order${r.O.length>1?'s':''}`:`${n3((r.B||[]).length)} receipts`)+`, ${dm(r.from)} to ${dm(r.to)}`;x.who=r.O.length?r.res.split(' ').map(q=>fnName(r.pf,q)).join(', '):'';x.chk=r.said==null?'':Math.abs(r.said-r.tot)<=5?`Total agrees with the file: ₹${n3(Math.round(r.tot))}`:`The file says ₹${n3(Math.round(r.said))}, the orders add up to ₹${n3(Math.round(r.tot))}`;x.bad=r.said!=null&&Math.abs(r.said-r.tot)>5;x.note=r.note}}catch(e){x.err=e.message||'it could not be read'}}
@@ -10758,7 +10799,7 @@ function fnGate(t){if(!fnOk())return t3sec('fn-no',t,'','<p class="t3empty">This
  if(!FN.state)setTimeout(fnLoad,0);if(!FN.state||FN.state=='busy')return t3sec('fn-w',t,'','<p class="t3empty" role="status">Opening the private finance workbook…</p>');
  return FN.state=='err'?t3sec('fn-e',t,'',`<p class="t3empty">The finance workbook could not be opened: ${esc(FN.err)}</p><button type="button" class="sb" onclick="FN.state='';render()">Try again</button>`):''}
 let FNX=null;
-function fnCtx(){if(FNX)return Object.assign({M:fnMatch(),on:1,oa:FNX.a,ob:FNX.b},FNX);const M=fnMatch(),ds=perDs().ds,[oa,ob]=fmm(FN.Orders.map(o=>o.t.slice(0,10))),a=ds[0]||oa,b=ds.at(-1)||ob;
+function fnCtx(){if(FNX)return Object.assign({M:fnMatch(),on:1,oa:FNX.a,ob:FNX.b},FNX);const M=fnMatch(),ds=perDs().ds,[oa,ob]=fnSpan(),a=ds[0]||oa,b=ds.at(-1)||ob;
  const okO=(pf,res)=>{if(!fnCh(pf))return false;const o=fnOutlet(pf,res);return!o||!o.co||(bOk(o.co.split('|')[0])&&oOk(o.co))},O=FN.Orders.filter(o=>{const d=o.t.slice(0,10);return d>=a&&d<=b&&okO(o.pf,o.res)}),L=FN.Charges.filter(l=>!fnAdv(l)&&l.from<=b&&(l.to||l.from)>=a&&okO(l.pf,l.res)),P=fnPays().filter(p=>(p.from||p.d)<=b&&(p.to||p.d||'9')>=a&&okO(p.pf,p.res));return{M,on:1,oa,ob,a,b,O,L,P}}
 function fnPosOk(){const B=fnBills();if(FNB&&FNB.pk)return FNB.pk;const o={};for(const c of['dine','own'])for(const b of B)if(b.ch==c&&b.ok2&&!o[b.pos])o[b.pos]=b.ok2;if(FNB)FNB.pk=o;return o}
 const fnOutletPos=p=>olK()[fnPosOk()[p]]||p.replace(/^Mahabelly@/,'').replace(/^Mahabelly Restaurant \((.*)\)$/,(m,a)=>a.length<4?a:a.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase())).replace(/^Mahabelly \((.*)\)$/,(m,a)=>a.replace(/([a-z])([A-Z])/g,'$1 $2'));
@@ -10818,7 +10859,7 @@ function fnTally(O,L,a,b){L=L.filter(l=>l.pf!='razorpay');const G={},g=(pf,res)=
  for(const t of Object.values(G)){t.net=t.bill+t.com+t.ofee+t.feegst+t.ads+t.adr+t.g95+t.tds+t.oth+t.cxp}return Object.values(G)}
 const fnAdd2=X=>X.reduce((a,t)=>{for(const k of['n','nx',...FNL.map(x=>x[0])])a[k]=(a[k]||0)+t[k];return a},{});
 // ---- the month for the accountant ----
-const fnMonths=()=>[...new Set(FN.Orders.map(o=>o.t.slice(0,7)))].sort().reverse(),fnMn=m=>new Date(m+'-15').toLocaleDateString('en-IN',{month:'long',year:'numeric'}),fnMe=m=>addD(addD(m+'-01',32).slice(0,7)+'-01',-1);
+let FNMO={},FNSP={};function fnSpan(){if(FNSP.r!==FN.Orders||FNSP.n!=FN.Orders.length){let a='',b='';for(const o of FN.Orders){const d=o.t.slice(0,10);if(!d)continue;if(!a||d<a)a=d;if(d>b)b=d}FNSP={r:FN.Orders,n:FN.Orders.length,v:[a,b]}}return FNSP.v}const fnMonths=()=>{if(FNMO.r!==FN.Orders||FNMO.n!=FN.Orders.length){const m=new Set();for(const o of FN.Orders)m.add(o.t.slice(0,7));FNMO={r:FN.Orders,n:FN.Orders.length,L:[...m].sort().reverse()}}return FNMO.L.slice()},fnMn=m=>new Date(m+'-15').toLocaleDateString('en-IN',{month:'long',year:'numeric'}),fnMe=m=>addD(addD(m+'-01',32).slice(0,7)+'-01',-1);
 // a period is a month (2026-12) or the dates chosen at the top of the page (2026-12-01|2026-12-19)
 const fpA=m=>m.includes('|')?m.split('|')[0]:m+'-01',fpB=m=>m.includes('|')?m.split('|')[1]:fnMe(m),fpL=m=>{if(!m.includes('|'))return fnMn(m);const[a,b]=m.split('|');return a==b?dm(a):`${dm(a)} to ${dm(b)}`};
 function fpSel(){if(!(V.from||V.to)||!FN.Orders.length)return'';const{a,b}=fnCtx(),m=a.slice(0,7);return a==m+'-01'&&b==fnMe(m)?m:a+'|'+b}
@@ -12032,8 +12073,54 @@ const JNC=[['speed','Speed and availability','del'],['cust','Customers','del'],[
 // ---------- Menu: "What the bills say" on the overview, not under the scores ----------
 {const _m=menPage;menPage=function(){if(chn()=='dine')return _m.apply(this,arguments);if(V.menv=='score'){const f=mnInsights;mnInsights=()=>'';try{return _m.apply(this,arguments)}finally{mnInsights=f}}
  const h=_m.apply(this,arguments);if(V.menv&&V.menv!='ov')return h;let n='';try{n=mnInsights()||''}catch(e){console.error(e)}const i=n?h.indexOf('id="ov-p1"'):-1,j=i<0?-1:h.lastIndexOf('<',i);return j<0?h+n:h.slice(0,j)+n+h.slice(j)}}
+// ===== Speed, part 3 (29 Dec 2026): made for years of files. Owner: "Tab switching is slow and finance tabs are particularly slow" =====
+// Loaded last. Three ideas: pick lines by day instead of reading every line, keep a page's heavy lists until something they
+// depend on changes, and get the slow first looks ready while nobody is tapping. HANDOVER.md, "Speed, two years of files".
+// what the one-page layout alone uses: it never changes the older lists and cards underneath
+const P3SKIP={oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,oac:1,oacm:1,dgp:1,ovp:1,ovl:1,ovf:1,ovc:1};
+const p3V=()=>{const v={};for(const x in V)if(!P3SKIP[x])v[x]=V[x];return chn()+'|'+dnpCur()+'|'+cday()+JSON.stringify(v)};
+const p3Xt=(...n)=>n.map(k=>pfId(XT[k])).join('.');
+// ---- lists of bill lines ----
+pfWrap('ppSel',8,o=>{const ds=dsFor('c');return JSON.stringify(o||{})+pfDs(ds)+'|'+pfFilt()+'|'+[V.ppc,V.ppo,V.pf].join('|')});
+pfWrap('mnSel',6,()=>pfDs(dsFor('c'))+p3V());
+pfWrap('mitems',6,()=>pfDs(perDs().ds)+p3V());
+pfWrap('pyRows',6,ds=>ds&&ds.length?JSON.stringify(ds)+'|'+pfFilt():null);
+// one outlet, platform and day: looked up, not searched. Finance > Checks asks for hundreds of them per draw
+const P3G=new WeakMap();
+gapBills=function(k,ch,d){const R=ppSel({ch:false});let m=P3G.get(R);if(!m){m=new Map();for(const r of R){const q=r.k+'|'+r.ch+'|'+r.d,L=m.get(q);L?L.push(r):m.set(q,[r])}P3G.set(R,m)}return(m.get(k+'|'+ch+'|'+d)||[]).slice()};
+// ---- cards whose text depends only on the view, the settings and the data ----
+pfWrap('payDrv',4,c=>pfDs(c.ds)+c.ds.length+'|'+pfDs(c.pv)+'|'+(c.pv||[]).length+p3V());
+// these two also leave their numbers behind for tooltips and downloads, so only the latest one is kept
+pfWrap('ppItems',1,()=>p3V()+innerWidth);
+pfWrap('liveSec',1,()=>p3Xt('Menu Master','Item Costs','Item Map','Food Cost How to use')+p3V());
+// ---- first looks ----
+// one lookup for spellings of a category or dish: there are a few hundred, on hundreds of thousands of lines
+{const f=catOf,M=new Map();catOf=function(r){if(r.kd=='Types')return f(r);let v=M.get(r.cat);if(v===undefined){if(M.size>5000)M.clear();M.set(r.cat,v=f(r))}return v}}
+// Finance > Checks asks for the platform's orders and sales of every outlet and day, one by one, and twice
+pfWrap('gapData',3,()=>pfDs(dsFor('c'))+'|'+(MAILS?MAILS.length:0)+p3V());
+// Checks asks for the same comparison twice in one draw
+{const f=smData;let C=null;smData=function(){const k=PFE+'|'+pfData();if(C&&C.k==k)return C.v;const v=f.apply(this,arguments);C={k,v};return v}}
+// ---- while nobody is tapping: get the slow first looks ready, in pieces of about 40 ms so a tap is never kept waiting ----
+const P3W={t:0,tap:0,k:'',J:null,off:0};
+for(const e of['pointerdown','keydown','wheel','touchmove'])addEventListener(e,()=>{P3W.tap=Date.now()},{passive:true,capture:true});
+const p3Key=()=>pfData()+'#'+pfSigF()+'#'+pfFilt()+'#'+pfDs(dsFor('c'))+'#'+V.tab+'#'+FN.state+FN.Orders.length;
+// each job says true when it is finished
+function p3Jobs(){const pp=!!D.pp,L=[];if(!pp)return L;
+  if(fnOk()&&FN.state=='ok'&&FN.Orders.length)L.push(()=>{fnMatch();return 1},()=>{fnIx();return 1},()=>{fcCtx();return 1});
+  L.push(()=>{mrowsFor(perDs().ds);return 1},()=>{const R=ppSel({ch:false,pos:false,pf:true});return!R.length||!!ppInsAgg(R,40)},()=>{const k=ordKey();return OBC&&OBC.pp===D.pp&&OBC.k==k||!!ordWork(k,40)},()=>{mealIx();return 1},()=>{if(chn()!='del')dbills(drows(perDs().ds));return 1});
+  // one bigger piece each: only where the machine is quick enough not to be felt
+  if(!isPhone()&&chn()!='del')L.push(()=>{bkMatch();return 1},()=>{oaDnb(D.pp.dates);return 1});
+  return L}
+function p3Soon(ms){clearTimeout(P3W.t);if(!P3W.off)P3W.t=setTimeout(p3Go,ms)}
+function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)return p3Soon(900);if(rlSmm()||!D.pp&&!D.swiggy)return;
+  // the private finance workbook takes the longest to arrive, so it is asked for before the tab is opened; it still stays out of this browser's storage
+  if(FN.state==''&&AUTH&&authUrl()&&fnOk()&&!(navigator.connection&&navigator.connection.saveData)){fnLoad(1).then(()=>p3Soon(600));return}
+  let k;try{PFE++;k=p3Key()}catch(e){return}if(P3W.k!=k){P3W.k=k;P3W.J=p3Jobs()}
+  if(!P3W.J.length)return;const run=()=>{try{if(P3W.J[0]())P3W.J.shift()}catch(e){P3W.J.shift()}p3Soon(30)};
+  window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261228-2323-5a91fb6';
+window.APPV='20261229-0011-853c401';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
