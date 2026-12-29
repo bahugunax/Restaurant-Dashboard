@@ -8910,7 +8910,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?b0fdb16a"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?3926da13"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -10036,19 +10036,19 @@ mkPage=function(){const tabs=['Olly_Reviews','Ads_Google','Ads_Meta','Campaign_M
  const waitAds=`<div class="mkwait"><div><b>Google Ads</b><span>${gW?'Waiting: the Google Ads script fills the Ads_Google tab every morning once it is set up.':'Connected'}</span></div><div><b>Meta Ads</b><span>${mW?'Waiting: the Meta daily import script fills this every morning.':'Connected'}</span></div><p>Use “Choose outlets” on a campaign so its spend counts for the right ones.</p></div>`;
  const ctab=camps.length?`<div class="t3scroll"><table class="t3tb mkct"><thead><tr><th scope="col" class="t3l">Campaign</th><th scope="col">Spend</th><th scope="col">Clicks</th><th scope="col">Per click</th><th scope="col">Results</th><th scope="col">Per result</th></tr></thead><tbody>${camps.map(x=>`<tr><th scope="row" class="t3l"><span class="mksrc" style="background:${MKC[x.src]}">${x.src=='google'?'G':'M'}</span>${esc(x.nm||'(no name)')}${ctBtn(x.id,x.nm,x.sp0)}${x.src=='meta'?ctSee(x.id,x.nm):''}</th><td class="t3num">${money(x.sp)}</td><td class="t3num">${n3(Math.round(x.clk))}</td><td class="t3num">${x.clk?money(x.sp/x.clk):'—'}</td><td class="t3num">${n3(Math.round(x.res))} <small class="mut">${esc(x.gn)}</small></td><td class="t3num">${maC(x.pr)}${x.gn=='People reached'?' <small class="mut">per 1,000</small>':''}</td></tr>`).join('')}</tbody></table></div>${ctMiss(camps.filter(x=>x.src=='meta'))}`+(gW||mW?waitAds:''):waitAds;
  // ---- reviews ----
- const OM=xto('Outlet Map')||[];const olk=V.olo||'all',okL=[...new Set(R.map(x=>x.ok).filter(Boolean))].sort(),okN={};for(const o of OM)if(xn(xg(o,'source'))=='olly'){const k=xg(o,'outlet key');okN[k]=okN[k]||xg(o,'note')||xg(o,'name in source')}
- const RF=R.filter(x=>olk=='all'||x.ok==olk),RW=weeksIn([...new Set(RF.map(x=>x.d))].sort());
+ const okL=[...new Set(R.map(x=>x.ol).filter(Boolean))].sort((a,b)=>(a.split(' · ')[1]||a).localeCompare(b.split(' · ')[1]||b)||a.localeCompare(b)),olk=okL.includes(V.olo)?V.olo:'all';
+ const RF=R.filter(x=>olk=='all'||x.ol==olk),RW=weeksIn([...new Set(RF.map(x=>x.d))].sort());
  const rtrend=RW.length>1?t3lines(RW.map(w=>w.l.replace('w/c ','')),[{n:'Average rating',c:'var(--t3tur,#b45309)',v:RW.map(w=>{const L=RF.filter(x=>w.dates.includes(x.d));return L.length?sm(L.map(x=>x.r))/L.length:null})}],{f:v=>v.toFixed(2),noleg:1,H:150,min:1,max:5}):'<p class="t3empty">Rating by week shows from two weeks of reviews.</p>';
  const tg={};for(const x of RF)for(const t of String(x.tags||'').split(',').map(s=>s.trim()).filter(Boolean))if(!/^(appropriate|general review)/i.test(t))tg[t]=(tg[t]||0)+1;
  const P2={};for(const x of RF)(P2[x.p]=P2[x.p]||[]).push(x);
  const pchips=`<div class="mkpc">${Object.entries(P2).sort((a,b)=>b[1].length-a[1].length).map(([p,L])=>{const a=sm(L.map(x=>x.r))/L.length;return`<div class="mkp ${a>=4?'ok':a>=3.5?'mid':'bad'}"><small>${esc(p)}</small><b>${mkStars(a)}</b><span>${n3(L.length)} reviews · ${pctf(L.filter(x=>x.ans).length/L.length*100,0)} answered</span></div>`}).join('')}</div>`;
  const lowF=RF.filter(x=>x.r<=2&&!x.ans).sort((a,b)=>b.d.localeCompare(a.d));
- const rev=`${okL.length?`<div class="u9f"><label>Outlet <select onchange="V.olo=this.value;render()"><option value="all">All outlets</option>${okL.map(k=>`<option value="${esc(k)}" ${olk==k?'selected':''}>${esc(k)}${okN[k]?' · '+esc(okN[k]):''}</option>`).join('')}</select></label></div>`:''}${pchips}
+ const rev=`${okL.length?`<div class="u9f"><label>Outlet <select onchange="V.olo=this.value;render()"><option value="all">All outlets</option>${okL.map(k=>`<option value="${esc(k)}" ${olk==k?'selected':''}>${esc(k)}</option>`).join('')}</select></label></div>`:''}${pchips}
  <div class="t3two"><div><h3 class="t3h3">Rating by week</h3>${rtrend}</div><div><h3 class="t3h3">What people complain about</h3>${Object.keys(tg).length?ovBars(Object.entries(tg).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([l,v])=>({l,v,c:'var(--bd)'})),v=>n3(v)):'<p class="t3empty">No complaint tags.</p>'}</div></div>
  <h3 class="t3h3">Low ratings still unanswered <span class="mkcnt">${lowF.length}</span></h3>${lowF.length?`<div class="mklow">${lowF.slice(0,15).map(x=>`<div class="mkli"><div class="mklr">${x.r}★</div><div class="mkltx"><div><b>${esc(x.ol)}</b> <small>${esc(x.p)} · ${dm(x.d)}</small></div>${x.c?`<p>“${esc(x.c)}”</p>`:''}${x.tags?`<small class="mut">${esc(x.tags)}</small>`:''}</div></div>`).join('')}</div>${lowF.length>15?`<p class="t3sub">Showing the latest 15 of ${lowF.length}.</p>`:''}`:'<p class="t3empty">Every low rating has an answer.</p>'}
  <p class="t3sub">From Olly's reports, ${R.length?`${dm(R.map(x=>x.d).sort()[0])} to ${dm(R.map(x=>x.d).sort().at(-1))}`:'no weeks yet'}.</p>`;
  // ---- Google Business Profile: a card per profile ----
- const gr=Rin.filter(x=>/google/i.test(x.p)),gByP={};gr.forEach(x=>(gByP[x.ol]=gByP[x.ol]||[]).push(x));
+ const gr=Rin.filter(x=>/google/i.test(x.p)),gByP={};gr.forEach(x=>(gByP[x.on]=gByP[x.on]||[]).push(x));
  const grFor=n=>{const k=Object.keys(gByP).find(o=>xn(o)==xn(n))||Object.keys(gByP).find(o=>xn(n).includes(xn(o))||xn(o).includes(xn(n)));return k?gByP[k]:null};
  const gbox=GB?`<div class="mkgb">${GB.L.map(o=>{const g=grFor(o.n),ga=g?sm(g.map(x=>x.r))/g.length:null,sh=o.views?o.srch/o.views*100:0;return`<div class="mkpf"><div class="mkpfh"><b>${esc(o.n)}</b>${ga!=null?`<span class="mkgr">${ga.toFixed(1)}★ <small>${g.length}</small></span>`:''}</div>
   <div class="mkpfv"><b>${mkC(o.views)}</b><small>profile views</small></div>
@@ -10200,6 +10200,12 @@ function lmBuild(){const c=perDs(),L0=D.pp.dates,last=L0.at(-1),first=L0[0];let 
 // Delivery → Customer: "Issues and reviews" and "Complaints and ratings" become one page, "Reviews and complaints",
 // with Olly's Swiggy and Zomato reviews added. Dine-in: "Guests" is renamed "Customer" and gets Olly's dine-in reviews.
 // Olly platforms: Swiggy and Zomato count as delivery; Google, Reelo, District, Dineout and the rest as dine-in.
+// Olly's outlet names in the owner's words (29 Dec 2026): [outlet key, brand and kitchen]. They win over the Outlet Map tab
+const OLN={chakkarpur:['DLF4','Habibi · DLF Phase 4'],westernmarg:['LS','Habibi · Lado Sarai'],deliverykitchenladosarai:['LS','Mahabelly · Lado Sarai'],mahabellycanteen:['LS','Canteen · Lado Sarai'],mahabellygurgaontakeawaydelivery:['DLF4','Mahabelly · DLF Phase 4'],mahabellycanteenvasantkunj:['VK','Canteen · Vasant Kunj'],mahabellysaket:['DLF-C','Mahabelly · Saket']};
+const olN=n=>OLN[String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')];
+// the same review can sit in the tab twice, once from Olly's mail and once from the daily import, with other spaces in its text
+function olOnce(L,key){const S=new Map();for(const x of L){const c=String(x.c||'').replace(/\s+/g,' ').trim(),k=c?key(x)+'|'+c:x,o=S.get(k);if(!o||(!(o.ans||o.a)&&(x.ans||x.a)))S.set(k,x)}return[...S.values()]}
+mkReviews=function(){return olOnce((xto('Olly_Reviews')||[]).map(o=>{const on=xg(o,'outlet name'),m=olN(on);return{on,ol:m?m[1]:on,ok:m?m[0]:xg(o,'outlet key'),p:xg(o,'platform'),d:xday(xg(o,'review date')),t:xg(o,'review time'),r:xnum(xg(o,'rating')),c:xg(o,'comment'),tags:xg(o,'complaints tag'),ans:!!(xg(o,'response date')||xg(o,'response'))}}).filter(x=>x.d&&x.r!=null),x=>[x.p,x.on,x.d,x.t].join('|'))};
 // a Swiggy or Zomato review of a dine-in-only outlet (Outlet Map brand says dine-in, or DLF Commons and OPJ) is a dine-in review
 function olDineKeys(){const S=new Set(['DLF-C','OPJ']);try{for(const o of xto('Outlet Map')||[])if(xn(xg(o,'source'))=='olly'&&/dine/i.test(xg(o,'brand')||''))S.add(xg(o,'outlet key'))}catch(e){}return S}
 const OLDEL=(p,k,DK)=>/swiggy|zomato/i.test(p||'')&&!/din|district|pay/i.test(p||'')&&!(DK&&DK.has(k));
@@ -11443,7 +11449,7 @@ function rlSoc(){const st=xtState(['IG Raw','Outlet Map','FB_Posts','IG_Stories'
  // 2. answers: a post comes back when it has new comments
  const cm=own.filter(x=>x.d>=addD(T,-14)).map(x=>({x,n:(x.ig?x.ig.com||0:0)+(x.fb?x.fb.com||0:0)})).filter(o=>o.n>0).map(o=>Object.assign(o,{id:`sm:cm|${o.x.key}|${o.n}`})).filter(o=>!rlIs(o.id)).sort((x,y)=>y.x.d.localeCompare(x.x.d));
  const com=t3sec('rl-cm','Comments to answer','Posts from the last 14 days. A post comes back when it gets new comments.',cm.length?`<div class="rll">${cm.slice(0,V.rlc?99:4).map(o=>rlRow(esc(rlCut(poT(o.x),70)),`${esc(o.x.who)}, posted ${rlAgo(o.x.d)}`,`${n3(o.n)} comment${o.n>1?'s':''}`,rlOut(o.x.ig?o.x.ig.url:o.x.fb.url,'Open')+rlDn(o.id))).join('')}</div>${cm.length>4&&!V.rlc?`<p><button type="button" class="t3lnk" onclick="V.rlc=1;render()">Show all ${n3(cm.length)}</button></p>`:''}`:'<p class="t3empty">No comments waiting.</p>');
- const rv=(xto('Olly_Reviews')||[]).map(o=>({k:xg(o,'review key'),ol:xg(o,'outlet name'),p:xg(o,'platform').replace(/^Google My Business$/i,'Google'),d:xday(xg(o,'review date')),r:xnum(xg(o,'rating')),c:xg(o,'comment'),a:xg(o,'response date')||xg(o,'response')})).filter(x=>x.d>=addD(T,-14)&&x.r!=null&&!x.a&&(x.c||x.r<=2)).map(x=>Object.assign(x,{id:'sm:rv|'+x.k})).filter(x=>!rlIs(x.id)).sort((x,y)=>x.r-y.r||y.d.localeCompare(x.d));
+ const rv=olOnce((xto('Olly_Reviews')||[]).map(o=>({k:xg(o,'review key'),on:xg(o,'outlet name'),t:xg(o,'review time'),ol:(olN(xg(o,'outlet name'))||[])[1]||xg(o,'outlet name'),p:xg(o,'platform').replace(/^Google My Business$/i,'Google'),d:xday(xg(o,'review date')),r:xnum(xg(o,'rating')),c:xg(o,'comment'),a:xg(o,'response date')||xg(o,'response')})),x=>[x.p,x.on,x.d,x.t].join('|')).filter(x=>x.d>=addD(T,-14)&&x.r!=null&&!x.a&&(x.c||x.r<=2)).map(x=>Object.assign(x,{id:'sm:rv|'+x.k})).filter(x=>!rlIs(x.id)).sort((x,y)=>x.r-y.r||y.d.localeCompare(x.d));
  const rev=t3sec('rl-rv','Reviews to answer','Last 14 days, lowest rating first: written reviews, and any at 2★ or below.',rv.length?`<div class="rll">${rv.slice(0,V.rlv?99:4).map(x=>rlRow(`${n3(x.r)}★ ${esc(x.ol)}`,`${esc(x.p)}, ${dm(x.d)}${x.c?`<span class="rlq">“${esc(rlCut(x.c,160))}”</span>`:''}`,'',rlDn(x.id),x.r<=2?'low':'')).join('')}</div>${rv.length>4&&!V.rlv?`<p><button type="button" class="t3lnk" onclick="V.rlv=1;render()">Show all ${n3(rv.length)}</button></p>`:''}`:'<p class="t3empty">Every review has an answer.</p>');
  // 3. ads that cost more than others with the same goal, and still ran in the last few days
  const AR=(xto('Meta_Ads')||[]).map(o=>({d:xday(xg(o,'date')),id:xg(o,'ad id'),ad:xg(o,'ad'),cp:xg(o,'campaign'),ci:xg(o,'campaign id'),sp:msN(o,'spend')||0,rs:msN(o,'results')||0,rt:xg(o,'result type')})).filter(r=>r.d),al=AR.map(r=>r.d).sort().at(-1)||T,AD={},GG={};
@@ -12198,7 +12204,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261229-1528-a651db1';
+window.APPV='20261229-1755-2639c0d';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
