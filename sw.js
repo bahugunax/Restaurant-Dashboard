@@ -1,7 +1,7 @@
 // Opens at once from the copy kept on this device. A new version is fetched in the background and used from the next
 // opening, or as soon as "Update" is pressed (owner, 29 Dec 2026). With no kept copy the page comes from the network.
 // A copy is kept only if it is this very version: for some minutes after publishing, the server can still hand out the old page.
-const V='20261229-0103-88952a2',C='mb-'+V,HOME=new URL('./',self.registration.scope).pathname;
+const V='20261229-0638-2bfa800',C='mb-'+V,HOME=new URL('./',self.registration.scope).pathname;
 const keep=async r=>{if(!r.ok)return;const t=await r.text();if(t.includes("window.APPV='"+V+"'"))await(await caches.open(C)).put('./',new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}))};
 self.addEventListener('install',e=>{e.waitUntil(fetch('./?v='+V,{cache:'reload',credentials:'same-origin'}).then(keep).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
