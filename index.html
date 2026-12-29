@@ -8910,7 +8910,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?51b0cb9d"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?618e409e"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -10276,6 +10276,12 @@ try{CHL.dine.cus='Customer';CHSH.dine.cus='Customer'}catch(e){}
  let h=_mp.apply(this,arguments).replace(/<button role="tab"[^>]*onclick="V\.menv='score';render\(\)">Score and insights<\/button>/,'');
  if(V.menv=='ov'||!V.menv){let ins='';try{ins=mnInsights()||''}catch(e){}if(ins){const i=h.indexOf('id="ov-p1"'),j=i<0?-1:h.lastIndexOf('<',i);h=j>=0?h.slice(0,j)+ins+h.slice(j):h+ins}}
  return h}}
+
+// Swiggy's "outlet switched off" mails name only the Swiggy ID: take brand and location from the Swiggy sheet (owner, 29 Dec 2026).
+// With the outlet known, these switch-offs also follow the outlet filter. An ID that is not in the sheet stays as it was.
+function mailIds(){if(typeof MAILS=='undefined'||!MAILS||!D.swiggy||!D.swiggy.rows)return;let by=null;
+ for(const o of MAILS)if(!o.area&&o.ref&&o.pl=='Swiggy'&&o.ty=='Outlet off'){if(!by){by={};for(const r of D.swiggy.rows)by[r.id]=by[r.id]||r}const r=by[o.ref];if(r&&r.area){o.br=r.br;o.area=r.area;o.co=r.ok;o.oll=(BRS[r.br]||r.br)+' · '+r.area}}}
+{const _f=finalize;finalize=function(){try{mailIds()}catch(e){}return _f.apply(this,arguments)}}
 
 // metasoc.js — Marketing → Social accounts and Meta ads: reads the tabs the Meta daily import fills
 // (IG_Profile, IG_Stories, FB_Page, FB_Posts, FB_Stories, Meta_Ads).
@@ -12205,7 +12211,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261229-1806-ff76a39';
+window.APPV='20261229-1819-2aabec1';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
