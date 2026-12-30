@@ -6320,7 +6320,7 @@ const PFWM=new WeakMap();function pfWM(fn,L){if(!Array.isArray(L))return fn(L);c
 // placeholders and the sections are read in short slices between frames, so the page never freezes.
 var HMSYNC=false,HMP=null;const HMSC=pfLRU(8),HMSKIP={tab:1,fxn:1,so:1,setv:1,sq2:1,xoX:1,xoN:1,
   // what is ticked, opened, picked or compared on the Overview itself doesn't change the sections (tests/notices.py checks this)
-  tk:1,tkall:1,tkf:1,tkmore:1,tcmp:1,tcm:1,tday:1,tdl:1,atlog:1,atopen:1,ovf:1,ovc:1,ovl:1,ovp:1,oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,dgp:1,kck:1,kto:1,gf:1,oac:1,oacm:1};
+  tk:1,tkall:1,tkf:1,tkmore:1,tcmp:1,tcm:1,tday:1,tdl:1,atlog:1,atopen:1,ovf:1,ovc:1,ovl:1,ovp:1,oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,dgp:1,kck:1,kto:1,gf:1,oac:1,oacm:1,oapl:1};
 // the last result for the same view, whatever the clock says: shown while the numbers are read again
 const HMLAST=pfLRU(8),hmBase=k=>k.replace(/#\d+(#[^#]*)$/,'$1');
 function hmKey(){const v={};for(const x in V)if(!HMSKIP[x])v[x]=V[x];
@@ -8924,7 +8924,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?0da98da3"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?297adfcb"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -9991,6 +9991,8 @@ body.v3 #mn .gfr[aria-pressed=true]{background:var(--bline2);border-color:var(--
 /* room for the scrollbar, so it never lies over the figures (owner, 29 Dec 2026) */
 @media(min-width:1181px){.oawd .oadt2,.oawd .oafl,.oawd .oacl,.oawd .oasor>.oasc:last-child,.oawd .oafl:has(>.oapt>#u9-mk)>.oapt,.oawd .oafl:has(>.oapt>#fz-g)>.oapt{padding-right:14px}.oawd .oafl:has(>.oapt>#u9-mk),.oawd .oafl:has(>.oapt>#fz-g){padding-right:0}}
 body.v3 #mn .t3scroll:has(>.ktt){max-height:none!important}
+.oatb .oask{cursor:pointer}.oask th button{display:inline-flex;align-items:center;min-height:32px;margin:-6px 0;padding:0 10px 0 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.oask:hover>*{background:var(--bpill)}.oask.on>*{background:var(--bpill);font-weight:700}.oask.oaoff{opacity:.55}.oask.oaoff:hover{opacity:1}
+@media(max-width:700px){.oask th button{min-height:44px}}
 </style><script id="mkt2js">// mkt2.js — Marketing page, redesigned in the bento style of the login screen and the redesigned pages:
 // a row of pastel number tiles up top, then spend, outlets, campaigns, reviews, Google Business Profile and Instagram.
 // Same data as Duet's page (mkAds, mkManual, mkReviews, adsSpend, the GBP Raw / IG Raw tabs); only the layout is new.
@@ -11848,7 +11850,7 @@ function oaTab(X,t){const A=X.G.flatMap(g=>g.m).filter(m=>m.fn),M=k=>A.find(m=>m
     if(/^Net sales|^Sales by day/.test(t))return{m:as(M('aov'),{bar:1,col:'var(--ovaov)'}),m2:as(d0,{sh:1}),aov:1,card:0};
     // one brand picked in the list: its bars, by platform
     if(/^Brand-wise/.test(t)){const bs=oaBrD(X.ds),q=bs.find(b=>b.k==V.oab),one=ds=>oaBrD(ds).find(b=>b.k==q.k);return{m:q?oaM('br','','cur',1,ds=>{const z=one(ds);return z?z.v:null},{a:1,l:q.n,p:ds=>{const z=one(ds);return z?z.p:[]}}):as(d0,{p:ds=>oaBrD(ds).map(b=>[b.v,b.c,b.n])}),br:1,card:0}}
-    if(/^Marketing spend/.test(t)){const m=M('mktsp')||M('mktdg');if(m)return{m:as(m,{a:1,p:ch=='dine'?ds=>{const x=dvSp(ds);return x?[...(m.k=='mktsp'?[[x.ad||0,'#0866FF',dvAdN()]]:[]),[x.dg||0,'var(--mkdl)','Discounts']]:[]}:ds=>pl.map(p=>[((FID.c?T(p,FID.c,ds,FL):0)||0)+((FID.d?T(p,FID.d,ds,FL):0)||0),COL[p],NM[p]])}),m2:M('mktmp')||M('mktdp'),x:(ch=='dine'?['mktmp','mktap','mktdp']:['mktcp','mktdg','mktmp','mktap','mktdp']).map(M),card:0}}
+    if(/^Marketing spend/.test(t)){const m=M('mktsp')||M('mktdg');if(m)return oaMkSel(pl,{m:as(m,{a:1,p:ch=='dine'?ds=>{const x=dvSp(ds);return x?[...(m.k=='mktsp'?[[x.ad||0,'#0866FF',dvAdN()]]:[]),[x.dg||0,'var(--mkdl)','Discounts']]:[]}:ds=>pl.map(p=>[((FID.c?T(p,FID.c,ds,FL):0)||0)+((FID.d?T(p,FID.d,ds,FL):0)||0),COL[p],NM[p]])}),m2:M('mktmp')||M('mktdp'),x:(ch=='dine'?['mktmp','mktap','mktdp']:['mktcp','mktdg','mktmp','mktap','mktdp']).map(M),card:0})}
     if(/^Aggregator share/.test(t)&&M('opsas'))return{m:M('opsas'),card:1};
     if(/^Totals/.test(t))return{m:d0,tot:1,card:0};
     if(/^Monthly comparison/.test(t))return{m:d0,cmp:1,card:0};
@@ -11882,13 +11884,20 @@ function oaVs(x,T,i,f,u,B){if(f)return{L:T.slice(0,i).map(z=>z.ds),pd:f.k=='week
   const q=(u=='w'?x.ds.map(y=>addD(y,-7)):x.ds.map(y=>ovPM(y.slice(0,7))+y.slice(7))).filter(y=>B.includes(y));return{L:q.length?[q]:[],wh:q.length?dsLbl(q[0],q.at(-1)):''}}
 // the table under the bars: parts with their share, then the other numbers. s = {ds, a: days compared, L: lists of earlier days, pd: per day, wh}
 function oaVal(s){const pd=(v,n)=>v==null?null:s.pd?v/n:v,av=L=>{L=L.filter(v=>v!=null&&!isNaN(v));return L.length?sm(L)/L.length:null},val=(F,ty,a)=>{const p=s.pd&&a;return{v:F(s.ds),c:p?pd(F(s.a),s.a.length):F(s.a),u:av(s.L.map(d=>p?pd(F(d),d.length):F(d)))}},ch=(x,ty,good)=>{if(x.c==null||x.u==null||!x.u&&!oaPt(ty))return'';const g=oaPt(ty)?x.c-x.u:(x.c-x.u)/Math.abs(x.u)*100,z=Math.abs(g)<(oaPt(ty)?.05:.5);return`<span class="${z?'ovm':(g>0)==(good>0)?'t3up':'t3dn'}">${z?'no change':(g>0?'+':'−')+Math.abs(g).toFixed(oaPt(ty)?1:0)+(ty=='pct'?' points':ty=='min'?' min':ty=='star'?'':'%')}</span>`};return{val,ch}}
+// owner, 30 Dec 2026: Swiggy or Zomato tapped under Marketing spends (V.oapl) filters the bars, the % under them, the comparison and the rows below; o.sel = the platforms to tap
+const oaMkP=(p,k)=>ds=>oaMem('mk1'+p+k,ds,()=>{const q=V.pf;V.pf=p;try{return kmDefs()[0].m.find(x=>x.k==k).fn(ds)}finally{V.pf=q}});
+function oaMkSel(pl,o){pl=pl.filter(p=>oaMem('mk1h'+p,[],()=>oaMkP(p,'sp')(t3base())>0));if(chn()=='dine'||pl.length<2)return o;const p=pl.includes(V.oapl)?V.oapl:'',one=(m,z)=>m&&Object.assign({},m,{fn:oaMkP(p,m.k.slice(3))},z),sel={L:pl,p,m:o.m};if(!p)return Object.assign(o,{sel});
+  const m=one(o.m,{l:NM[p]+(o.m.k=='mktsp'?' marketing spend':' discounts')});m.p=ds=>[[m.fn(ds)||0,COL[p],NM[p]]];return Object.assign(o,{sel,m,m2:one(o.m2),x:o.x.map(x=>one(x))})}
+function oaMkPick(p){V.oapl=V.oapl==p?'':p;ovDraw()}
+function oaMkBar(q){const tch=isPhone()||matchMedia('(pointer:coarse)').matches;return`<div class="oacb"><p class="ovnt" role="status">${q.p?`All the figures here are for <b>${esc(NM[q.p])}</b>.`:`${tch?'Tap':'Click'} ${q.L.map(p=>esc(NM[p])).join(' or ')} to see all of this for that one only.`}</p>${q.p?'<button type="button" class="ovpl" data-fk="mkx" onclick="V.oapl=\'\';ovDraw()">Show all</button>':''}</div>`}
 function oaTable(X,o,s){const{val,ch}=oaVal(s);
   const tr=(l,v,sh,c,cl='',col='')=>`<tr class="${cl}"><th scope="row">${col?`<i style="background:${col}"></i>`:''}${esc(l)}</th><td class="t3num">${v}</td>${sh==null?'':`<td class="t3num">${sh}</td>`}<td class="t3num">${c||'—'}</td></tr>`,box=(H,b)=>`<div class="t3scroll"><table class="t3tb oatb"><thead><tr>${H.map((h,i)=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`,m=o.m,row=(q,sh)=>{const x=val(q.cf&&q.k=='all'?q.cf:q.fn,q.ty,q.a);x.v=q.fn(s.ds);return x.v==null?'':tr(q.l,oaF(x.v,q.ty),sh,s.nc&&q.nc?'':ch(x,q.ty,q.good))};
   if(o.grp)return`<div class="oagk">${o.grp.map(g=>{const b=g.m.filter(q=>q.fn).map(q=>row(q)).join('');return b?`<div><h3 class="oah3">${esc(g.n)}</h3>${box(['','Value','Change'],b)}</div>`:''}).join('')}</div>`;
   if(o.cmp){const F=m.cf||m.fn,B=new Set(t3base()),a=s.ds[0],n=udDays(a,s.ds.at(-1)).length,cur=F(s.ds),mv=k=>s.ds.map(d=>{const q=k(d);return B.has(q)?q:null}).filter(Boolean),pm=d=>{const q=ovPM(d.slice(0,7));return q+d.slice(7)};
     return box(['Compared with','Sales then','Change'],[['The same dates a month before',mv(pm)],['The same weekdays 4 weeks before',mv(d=>addD(d,-28))],[n==1?'The day before':`The ${n} days before`,mv(d=>addD(d,-n))]].map(([l,d])=>{const v=d.length==s.ds.length?F(d):null;return tr(l+(d.length==s.ds.length?`, ${dsLbl(d[0],d.at(-1))}`:''),v==null?'No figures':oaF(v,m.ty),null,ch({c:cur,u:v},m.ty,m.good))}).join(''))+(m.cf&&oaCOn()?'<p class="ovnt">Without catering.</p>':'')}
-  const nm=[...new Map([s.ds,...s.L].flatMap(d=>m.p?m.p(d):[]).filter(z=>z[0]>0).map(z=>[z[2],z[1]]))],pt=n=>d=>{const z=m.p(d).find(q=>q[2]==n);return z?z[0]:0},tot=m.fn(s.ds)||0;
-  return box(['','Value','Share','Change'],nm.map(([n,c])=>{const x=val(pt(n),m.ty,1);return tr(n,oaF(x.v,m.ty),tot?pctf(100*x.v/tot,0):'—',n=='Catering'||s.nc&&(chn()=='dine'||n=='Dine-in')?'':ch(x,m.ty,m.good),'',c)}).join('')+row(Object.assign({},m,{l:'Total'}),nm.length?'100%':'—').replace('<tr class="','<tr class="oatt')+(o.x||[]).filter(Boolean).map(q=>row(q,'')).join(''))+(m.cf&&oaCOn()?'<p class="ovnt">The change in the total leaves catering out.</p>':'')}
+  const q0=o.sel,m0=q0?q0.m:m,nm=[...new Map([s.ds,...s.L].flatMap(d=>m0.p?m0.p(d):[]).filter(z=>z[0]>0).map(z=>[z[2],z[1]]))],pt=n=>d=>{const z=m0.p(d).find(q=>q[2]==n);return z?z[0]:0},tot=m0.fn(s.ds)||0,
+    tap=(n,h)=>{const p=q0&&q0.L.find(p=>NM[p]==n);if(!p)return h;const on=q0.p==p;return h.replace('<tr class=""',`<tr class="oask${on?' on':q0.p?' oaoff':''}" onclick="oaMkPick('${p}')"`).replace('<th scope="row">',`<th scope="row"><button type="button" data-fk="mk${p}" aria-pressed="${on}" title="${on?'Show all':`Show only ${esc(n)}`}">`).replace('</th>','</button></th>')};
+  return box(['','Value','Share','Change'],nm.map(([n,c])=>{const x=val(pt(n),m.ty,1);return tap(n,tr(n,oaF(x.v,m.ty),tot?pctf(100*x.v/tot,0):'—',n=='Catering'||s.nc&&(chn()=='dine'||n=='Dine-in')?'':ch(x,m.ty,m.good),'',c))}).join('')+(q0&&q0.p?'':row(Object.assign({},m,{l:'Total'}),nm.length?'100%':'—').replace('<tr class="','<tr class="oatt'))+(o.x||[]).filter(Boolean).map(q=>row(q,'')).join(''))+(m.cf&&oaCOn()?'<p class="ovnt">The change in the total leaves catering out.</p>':'')}
 // ---------- average order by channel: the detail of "Net sales and AOV" ----------
 function oaAov(X,s){const ch=chn(),{val,ch:cg}=oaVal(Object.assign({},s,{pd:0})),A=X.G[0].m,M=k=>A.find(m=>m.k==k),K={},all=ds=>{const x=oaSal(ds),o={};if(ch=='dine'){const y=oaDnb(ds);for(const k in y.v)o[k]={n:k,c:dAggCol(k),v:y.v[k],o:y.n[k]}}else for(const k in x.by)o[k]={n:k=='dine'?'Dine-in':NM[k],c:k=='dine'?'var(--dine)':COL[k],v:x.by[k],o:x.ord[k]};return o},now=all(s.ds),x=oaSal(s.ds);
   const L=Object.keys(now).filter(k=>now[k].v>0).sort((a,b)=>now[b].v-now[a].v),mx=Math.max(1,...L.map(k=>oaR(now[k].v,now[k].o)||0)),f=k=>ds=>{const z=all(ds)[k];return z?oaR(z.v,z.o):null},nc=k=>s.nc&&(ch=='dine'||k=='dine'),nB=ch=='del'?'Orders':ch=='dine'?'Bills':'Orders and bills';
@@ -11958,7 +11967,7 @@ const oaCmp=(X,s)=>{const m=X.G[0].m[0];return m&&m.fn?`<h3 class="oah3 oacmp">$
 // bars on top, the card or table under them
 function oaTabHtml(X,D){const o=oaTab(X,D.t);if(o.full)return`<div class="oafl">${D.h}</div>`;if(!o.m)return D.h;const c=oaChart(X,o.m,o.m2),q=OASEL,s=q.x?Object.assign({ds:q.x.ds,a:q.x.ds},oaVs(q.x,q.T,q.i,q.f,q.u,t3base())):{ds:X.ds,a:X.P.a,L:X.P.b&&X.P.b.length?[X.P.b]:[],wh:X.lb||(X.P.b&&X.P.b.length?dsLbl(X.P.b[0],X.P.b.at(-1)):''),nc:X.key=='sal'&&!!X.G[0].m[0].nc},l=s.ds.length?dsLbl(s.ds[0],s.ds.at(-1)):'';
   const part=!q.x&&(s.a.length!=s.ds.length||s.a[0]!=s.ds[0]),h=o.tot?oaTot(X,s):o.aov?oaAov(X,s)+oaCmp(X,s):o.br?oaBrands(X,s):o.cats?oaCats(X,s,o.cats):o.card?q.x?oaCardAt(X.key,D.t,s.ds[0],s.ds.at(-1)):D.h:oaTable(X,o,s);
-  return`${c}<div class="oadt2${o.grp||/^Outlet scorecard/.test(D.t)?' oadk':''}"><p class="oawh"><b>${l}</b>${!o.card&&!o.cmp&&!o.tot&&s.L.length?`<span>Change ${part?`for ${dsLbl(s.a[0],s.a.at(-1))} `:''}against ${s.wh}${s.pd?', per day':''}</span>`:''}</p>${o.pty?oaPtyBar():''}${h||`<p class="t3empty">No figures for ${esc(D.t)} on ${s.ds.length>1?'these days':'this day'}.</p>`}</div>`}
+  return`${c}<div class="oadt2${o.grp||/^Outlet scorecard/.test(D.t)?' oadk':''}"><p class="oawh"><b>${l}</b>${!o.card&&!o.cmp&&!o.tot&&s.L.length?`<span>Change ${part?`for ${dsLbl(s.a[0],s.a.at(-1))} `:''}against ${s.wh}${s.pd?', per day':''}</span>`:''}</p>${o.pty?oaPtyBar():o.sel?oaMkBar(o.sel):''}${h||`<p class="t3empty">No figures for ${esc(D.t)} on ${s.ds.length>1?'these days':'this day'}.</p>`}</div>`}
 // ---------- what the buttons do ----------
 const OAQ='.t3p,.c,details.c,.kp';
 let OASK='';// the section open now, such as "men Items"; empty on a tab's first page
@@ -12191,7 +12200,7 @@ const JNC=[['speed','Speed and availability','del'],['cust','Customers','del'],[
 // Loaded last. Three ideas: pick lines by day instead of reading every line, keep a page's heavy lists until something they
 // depend on changes, and get the slow first looks ready while nobody is tapping. HANDOVER.md, "Speed, two years of files".
 // what the one-page layout alone uses: it never changes the older lists and cards underneath
-const P3SKIP={oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,oac:1,oacm:1,dgp:1,ovp:1,ovl:1,ovf:1,ovc:1};
+const P3SKIP={oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,oac:1,oacm:1,oapl:1,dgp:1,ovp:1,ovl:1,ovf:1,ovc:1};
 const p3V=()=>{const v={};for(const x in V)if(!P3SKIP[x])v[x]=V[x];return chn()+'|'+dnpCur()+'|'+cday()+JSON.stringify(v)};
 const p3Xt=(...n)=>n.map(k=>pfId(XT[k])).join('.');
 // ---- lists of bill lines ----
@@ -12234,7 +12243,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261230-0755-885b268';
+window.APPV='20261230-1034-1f29d89';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
