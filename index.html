@@ -3071,7 +3071,7 @@ body.v3 #mn svg.ch text,body.v3 #mn svg.t3ch text{font-size:12px!important}
 .ovb:last-child:not(:only-child) .ovam2{align-self:flex-end}.ovwk .ovb:last-child .ovam2{align-self:center}
 .picking .ovb{cursor:crosshair}
 .ovla{padding-top:1px}.ovla>*{min-width:0;height:28px;padding:0;border:0;border-radius:9px;background:none;font-size:13.5px;color:var(--bmut);display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.ovla>.on{color:var(--bink);font-weight:700}.ovla>button:hover{background:var(--bpill);color:var(--bink)}.ovla>button[aria-pressed=true]{background:var(--ovon);color:var(--ovonf)}.ovmo>span{height:18px;font-size:11.5px}
+.ovla>.on{color:var(--bink);font-weight:700}.ovla>button:hover{background:var(--bpill);color:var(--bink)}.ovla>button[aria-pressed=true]{background:var(--ovon);color:var(--ovonf)}.ovmo>span{height:18px;font-size:11.5px}.ovmo>button{height:22px;font-size:12px}
 .ovw{padding-top:3px}.ovw button{min-width:0;height:30px;padding:0;border:0;border-top:2px solid color-mix(in srgb,var(--bmut) 60%,transparent);border-radius:0 0 9px 9px;background:var(--bpill);color:var(--bink);font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden}.ovw button:hover{border-top-color:var(--bink)}
 .ovhint{font-size:13px;color:var(--bmut)}.ovsm{font-size:14px;line-height:1.45}.ovno{display:flex;gap:6px;flex-wrap:wrap}
 .ovlg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--bmut)}.ovlg span{display:inline-flex;align-items:center;gap:6px}.ovlg u{width:14px;height:2px;background:var(--bink);border-radius:2px}.ovlg a{color:inherit;margin-left:auto}
@@ -3102,7 +3102,7 @@ body.v3 #mn svg.ch text,body.v3 #mn svg.t3ch text{font-size:12px!important}
 .ovpg .ovsay{font:500 25px/1.25 var(--bfd);letter-spacing:-.02em}.ovsay b{font-weight:700}
 .ovph1 .ovnt{font-size:13px;margin-top:-6px!important}.ovtl{margin-left:0;width:100%}.ovtx{flex:1 1 100%;text-align:left;padding:4px 0}
 .ovg{column-gap:6px}.ovstr{flex:none}.ovbs{min-height:128px;flex:none;height:128px}.ovla>*{height:38px;font-size:15px}.ovw button{height:40px;font-size:13.5px}.ovmo>span{height:20px;font-size:12.5px}.ovhint{font-size:14px}.ovsm{font-size:15px}
-.ovflt .ovla>button{height:38px}
+.ovflt .ovla>button{height:38px}.ovflt .ovmo>button{font-size:13.5px}
 .ovpg .ovsr{padding-top:0}.ovsr li{grid-template-columns:9px 1fr auto;gap:2px 10px;padding:11px 0;border-bottom:1px solid var(--bline2);font-size:15.5px}.ovsr small{display:block;grid-column:2;grid-row:2}.ovsr span{grid-column:3;grid-row:1}.ovsr em{grid-column:3;grid-row:2;text-align:right;font-size:13.5px}
 .ovmn{grid-template-columns:minmax(0,1fr)}.ovmn svg{height:120px}.ovmn p{font-size:15px}
 .ovli{max-height:none;overflow:visible;flex:none;min-height:0}.ovli>li,.ovli>li>b{font-size:15px}.ovli footer>span{font-size:14px}.ovli footer button{width:42px;height:42px}.ovft button{padding:8px 0}
@@ -6656,7 +6656,7 @@ const TOURS=[
  {s:'.bchn',t:'Delivery, Dine-in or Combined',b:'Switch what the whole dashboard shows. Delivery is Swiggy and Zomato, Dine-in is Petpooja bills and bookings, Combined adds them together. Each mode has its own pages.'},
  {s:'#nv',t:'Pages',b:'Overview is home. The other pages go deeper: sales, menu, outlets, bookings and more. The list changes with the mode you pick.'},
  {s:'#bgr',t:'Your day at a glance',b:'The greeting card shows how fresh each data source is. The chips tell you if a sheet is out of date or still loading.'},
- {s:'.ovstr',t:'Daily bars',b:'One bar per day; the line across it is a usual day. Tap a bar to open that day. Under the bars, tap a weekday to see only past ones, a date to see it in each month, or a week number to see the picked weekday in that week of each month.'},
+ {s:'.ovstr',t:'Daily bars',b:'One bar per day; the line across it is a usual day. Tap a bar to open that day. Under the bars, tap a weekday to see only past ones (then a month to see that month alone), a date to see it in each month, or a week number to see the picked weekday in that week of each month.'},
  {s:'.ovtl',t:'Compare two days',b:'Press Compare a day and tap a bar (or Shift-click it) to put two days side by side. Notes about a day go here too.'},
  {s:'.ovcs,.ovpg>.ovsg:not(.ovtb)',t:'Channels',b:'Sales for each channel against a usual day. Pick one to narrow the whole page to it.'},
  {s:'.ovnd',t:'Needs you',b:'The few things worth acting on, such as a sales drop, a late sheet or cancelled bookings. Mark one done, snooze it, or open the page with the detail.'},
@@ -8068,7 +8068,9 @@ function ovIn(ch,f){const s=V.chn,c=V.chf;V.chn=ch;V.chf='';try{return f()}final
 function ovWeek(m,w,L){const a=m+'-'+ovP2(w*7-6),n=dim(m);if(w*7-6>n||a>L)return null;const z=m+'-'+ovP2(Math.min(w*7,n));return{a,z,b:z>L?L:z}}
 // the date of weekday w (0 to 6, as wdx) in week n of month m; the 29th to 31st don't hold every weekday
 function ovWdIn(m,n,w){const z=ovWeek(m,n,'9999-12-31');return z&&udDays(z.a,z.b).find(d=>wdx(d)==w)||null}
+// f.m ('2026-12', only with k 'day') = just that month's; f.up = the list it was picked from
 function ovItems(f){const b=t3base(),S=new Set(b),F=b[0],L=b.at(-1),o=[];if(!L||!f||!f.at)return o;
+  if(f.m)return b.filter(d=>d.slice(0,7)==f.m&&wdx(d)==f.v).map(d=>({a:d,b:d,ds:[d]}));
   if(f.k=='day'){for(let d=f.at;d>=F&&o.length<53;d=addD(d,-7))if(S.has(d))o.unshift({a:d,b:d,ds:[d]});return o}
   for(let m=f.at.slice(0,7);m>=F.slice(0,7);m=ovPM(m)){
     if(f.k=='wd'){const d=ovWdIn(m,f.v,f.w);if(d&&S.has(d))o.unshift({a:d,b:d,ds:[d]})}
@@ -8110,6 +8112,12 @@ function ovSet(k,x,z){const back=V.ovf?V.ovf.back:{d:V.tday,l:V.tdl};V.ovf={k,v:
 // week tapped: a = a day in it. With several months listed, any tap on the picked day's own week number keeps the picked day
 function ovPickWk(a,all){const f=V.ovf,d=t3day(),b=t3base(),n=ovWk(a),w=f&&f.w!=null?f.w:wdx(d),back=f?f.back:{d:V.tday,l:V.tdl},z=ovWeek(a.slice(0,7),n,b.at(-1)),L=z?b.filter(x=>x>=z.a&&x<=z.b):[];if(!L.length)return;
   const x=f&&f.k!='week'&&!all&&ovWk(d)==n&&wdx(d)==w?d:L.find(y=>wdx(y)==w);V.ovf=x&&!all?{k:'wd',v:n,w,at:x,back}:{k:'week',v:n,w:x?w:null,at:z.a,back};ovDay(x&&!all?x:L.at(-1),1)}
+// month tapped under a list of weekdays: that weekday in that month only; tapped again, back to the list. Both graphs use it: [new filter, the day to pick]
+function ovMoF(f,a,d){if(f.m){const u=Object.assign({},f.up);if(u.k=='day'&&d>u.at)u.at=d;return[u,ovItems(u).some(x=>x.a==d)?d:u.at]}
+  const g={k:'day',v:f.k=='wd'?f.w:f.v,m:a.slice(0,7),at:a,back:f.back,up:f},L=ovItems(g);return[g,L.some(x=>x.a==d)?d:L.at(-1).a]}
+function ovPickMo(a){const[f,d]=ovMoF(V.ovf,a,t3day());V.ovf=f;ovDay(d,1)}
+const ovMoN=m=>ovMon(m+'-01')+(m.slice(0,4)==t3base().at(-1).slice(0,4)?'':' '+m.slice(0,4));
+const ovMoB=(f,go,t,w)=>c=>{const a=c.x.a,s=f.m?`Show all past ${w}s`:`Show only ${w}s in ${ovMoN(a.slice(0,7))}`;return`<button type="button" data-fk="mo${a}" class="${c.on?'on':''}" aria-pressed="${!!f.m}" onclick="${go}('${a}')" aria-label="${ovMon(a)}. ${s}" title="${s}">${t(c)}</button>`};
 function ovClear(){const b=V.ovf&&V.ovf.back;V.ovf=null;V.tcmp=null;if(b){V.tday=b.d;V.tdl=b.l}ovDraw()}
 function ovPickCh(k){if(k=='cat'){V.ovc='cat';if(chn()!='all'){V.chn='all';V.chf='';chnSync()}return ovDraw()}V.ovc='';if(chn()==k)return ovDraw();const y=scrollY;chnSet(k);if(isPhone())scrollTo(0,y)}
 function ovBrand(b){V.brand=b;V.outlet='all';V.om=[];render()}
@@ -8157,8 +8165,8 @@ function ovChart(S,q){const b=t3base(),k=ovCh(),N=isPhone()?7:14,f=S.f,i=b.index
   let rows;if(PT&&PT.u=='m')rows=lab('ovla',plain(c=>mn(c.x.a)))+lab('ovla',plain(c=>c.x.a.slice(0,4)));else if(PT?PT.u=='w':S.wk)rows=lab('ovla',plain(c=>mn(c.x.a)+(yr?' '+c.x.a.slice(2,4):'')))+lab('ovla',plain(c=>+c.x.a.slice(8)+'–'+ +c.x.b.slice(8)));
   else{const W=[];if(!f)T.forEach(({a})=>{const g=W.at(-1),n=ovWk(a);if(g&&g.n==n&&g.m==a.slice(0,7))g.c++;else W.push({n,m:a.slice(0,7),c:1,a})});
     const btn=(k2,t,l)=>c=>`<button type="button" data-fk="${k2}${c.x.a}" class="${c.on?'on':''}" aria-pressed="${!!f&&f.k==k2}" onclick="${f&&f.k==k2?'ovClear()':`ovSet('${k2}','${c.x.a}')`}" aria-label="${f&&f.k==k2?'Show all days':l(c.x.a)}" title="${f&&f.k==k2?'Show all days':l(c.x.a)}">${t(c.x.a)}</button>`;
-    rows=lab('ovla',btn('day',a=>wd(a).slice(0,2),a=>`Show only past ${wd(a)}s`))+lab('ovla',btn('date',a=>+a.slice(8),a=>`Show only the ${ovNth(+a.slice(8))} of each month`))+(f?lab('ovla ovmo',plain(c=>mn(c.x.a)+(yr&&c.x.a.slice(5,7)=='01'?' '+c.x.a.slice(2,4):'')))+lab('ovw ovw1',c=>{const g=c.x.a,n=ovWk(g),on=f.k=='wd',t=on?'Show all days':`Show only week ${n} ${wd(S.d)}s`;return`<button type="button" data-fk="w${g}" class="${c.on?'on':''}" aria-pressed="${on}" onclick="${on?'ovClear()':`ovPickWk('${g}')`}" aria-label="Week ${n} of ${ovMon(g)}. ${t}" title="Week ${n} of ${ovMon(g)}. ${t}">W${n}</button>`}):`<div class="ovg ovw">${W.map(g=>{const z=ovWeek(g.m,g.n,b.at(-1)),h=PT?null:ovWdIn(g.m,g.n,wdx(S.d)),t=`Show only week ${g.n}${h&&h<=b.at(-1)?` ${wd(S.d)}s`:' of each month'}`;return`<button type="button" data-fk="w${g.m}${g.n}" style="grid-column:span ${g.c}" onclick="ovPickWk('${z.a}'${PT?',1':''})" aria-label="Week ${g.n} of ${ovMon(g.a)}. ${t}" title="Week ${g.n} of ${ovMon(g.a)}, ${dsLbl(z.a,z.z)}. ${t}">${g.c<(T.length>20?4:2)?'W'+g.n:g.c<4?'Week '+g.n:`Week ${g.n}, ${mn(g.a)}`}</button>`}).join('')}</div>`)}
-  const all=T.length,ti=PT?dsLbl(S.s.a,S.s.b):!f?`Last ${T.length} days`:f.k=='day'?`Past ${wd(S.d)}s`:f.k=='date'?`The ${ovNth(f.v)} of each month`:f.k=='wd'?`Week ${f.v} ${wd(S.d)}s`:`Week ${f.v} of each month`,cs=PT?{d:'Day by day',w:'Week by week',m:'Month by month'}[PT.u]:!f?'':f.k=='day'?`${all} since ${ovMon(T[0].a)}`:`${all} month${all==1?'':'s'}`,z=S.wk&&!PT&&T.at(-1),pt=z&&z.b<z.z?`, ${ovMon(z.a)} has ${z.ds.length} of ${udDays(z.a,z.z).length} days`:'';
+    rows=lab('ovla',btn('day',a=>wd(a).slice(0,2),a=>`Show only past ${wd(a)}s`))+lab('ovla',btn('date',a=>+a.slice(8),a=>`Show only the ${ovNth(+a.slice(8))} of each month`))+(f?lab('ovla ovmo',(t=>f.k=='date'?plain(t):ovMoB(f,'ovPickMo',t,wd(S.d)))(c=>mn(c.x.a)+(yr&&c.x.a.slice(5,7)=='01'?' '+c.x.a.slice(2,4):'')))+lab('ovw ovw1',c=>{const g=c.x.a,n=ovWk(g),on=f.k=='wd',t=on?'Show all days':`Show only week ${n} ${wd(S.d)}s`;return`<button type="button" data-fk="w${g}" class="${c.on?'on':''}" aria-pressed="${on}" onclick="${on?'ovClear()':`ovPickWk('${g}')`}" aria-label="Week ${n} of ${ovMon(g)}. ${t}" title="Week ${n} of ${ovMon(g)}. ${t}">W${n}</button>`}):`<div class="ovg ovw">${W.map(g=>{const z=ovWeek(g.m,g.n,b.at(-1)),h=PT?null:ovWdIn(g.m,g.n,wdx(S.d)),t=`Show only week ${g.n}${h&&h<=b.at(-1)?` ${wd(S.d)}s`:' of each month'}`;return`<button type="button" data-fk="w${g.m}${g.n}" style="grid-column:span ${g.c}" onclick="ovPickWk('${z.a}'${PT?',1':''})" aria-label="Week ${g.n} of ${ovMon(g.a)}. ${t}" title="Week ${g.n} of ${ovMon(g.a)}, ${dsLbl(z.a,z.z)}. ${t}">${g.c<(T.length>20?4:2)?'W'+g.n:g.c<4?'Week '+g.n:`Week ${g.n}, ${mn(g.a)}`}</button>`}).join('')}</div>`)}
+  const all=T.length,ti=PT?dsLbl(S.s.a,S.s.b):!f?`Last ${T.length} days`:f.m?`${wd(S.d)}s in ${ovMoN(f.m)}`:f.k=='day'?`Past ${wd(S.d)}s`:f.k=='date'?`The ${ovNth(f.v)} of each month`:f.k=='wd'?`Week ${f.v} ${wd(S.d)}s`:`Week ${f.v} of each month`,cs=PT?{d:'Day by day',w:'Week by week',m:'Month by month'}[PT.u]:!f?'':f.m?`${all} day${all==1?'':'s'}`:f.k=='day'?`${all} since ${ovMon(T[0].a)}`:`${all} month${all==1?'':'s'}`,z=S.wk&&!PT&&T.at(-1),pt=z&&z.b<z.z?`, ${ovMon(z.a)} has ${z.ds.length} of ${udDays(z.a,z.z).length} days`:'';
   const t0=!f&&!PT&&T.at(-1).a!=b.at(-1)?dsLbl(T[0].a,T.at(-1).b):ti,leg=[...new Map(P.flat().filter(z=>z[0]>0).map(z=>[z[2],z[1]]))];
   // against the same day last week
   let cp='';if(!S.wk){const pw=addD(S.d,-7),lf=!f&&b.includes(pw)&&k!='cat'?t3lfl(S.d,pw):null,g=lf&&lf.Bt?t3pc(lf.At,lf.Bt):null;cp=`<span class="ovtl">${lf&&!cmp?`<button type="button" class="ovtx" onclick="t3cmpSet('${pw}')" title="Compare the two days side by side">Last ${wd(S.d)} ${t3m(lf.Bt)}${g==null?'':`, <b class="${t3cls(g)}">${t3sg(g)}</b>`}</button>`:''}${f&&f.k=='wd'?'':`<button type="button" class="ovpl${V.tcm?' ovon':''}" aria-pressed="${!!V.tcm}" onclick="V.tcm=!V.tcm;ovDraw()" data-fk="cmp">${V.tcm?'Now tap a bar':'Compare a day'}</button>`}${f?'':`<button type="button" class="ovpl" onclick="onEdit(null,'${S.d}')">Add note</button>`}</span>`}
@@ -8170,10 +8178,10 @@ ${f?ovCmpLine(S,k):PT?`<p class="ovhint">${PT.u=='d'?'Tap a bar to open that day
 <div class="ovlg">${leg.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}${us.some(Boolean)?`<span><u></u>${PT?S.per.vs:'Usual'}${k=='all'?', without catering':''}</span>`:''}${chn()=='dine'?`<a href="#" onclick="event.preventDefault();go3('chk');setTimeout(()=>secGo('sec-dagg'),200)">Change which payments count</a>`:''}</div></section>`}
 // the picked day or week against the earlier ones in the list. Channel by channel, over the days each one has data for, so a channel that
 // started later doesn't make the past look small. Catering is left out; weeks are compared per day, because one may be short
-function ovCmpLine(S,k){const cur=S.L[S.i],past=S.L.slice(0,S.i),n=past.length,wh=S.wk?`week ${S.f.v} in earlier months`:S.f.k=='day'?`${n} earlier ${t3day0(S.d)}${n==1?'':'s'}`:S.f.k=='wd'?`${n} earlier week ${S.f.v} ${t3day0(S.d)}${n==1?'':'s'}`:`the ${ovNth(S.f.v)} in earlier months`;
+function ovCmpLine(S,k){const cur=S.L[S.i],past=S.L.slice(0,S.i),n=past.length,wh=S.wk?`week ${S.f.v} in earlier months`:S.f.k=='day'?`${n} earlier ${t3day0(S.d)}${n==1?'':'s'}${S.f.m?' in '+ovMoN(S.f.m):''}`:S.f.k=='wd'?`${n} earlier week ${S.f.v} ${t3day0(S.d)}${n==1?'':'s'}`:`the ${ovNth(S.f.v)} in earlier months`;
   const dy=x=>S.wk?udDays(x.a,x.b).length:1;let a=0,u=0,ok=0,late=[],cc=0;if(k=='cat'){a=(dvCat([cur.a,cur.b])||{}).v||0;a/=dy(cur);if(n){u=past.reduce((s,x)=>s+((dvCat([x.a,x.b])||{}).v||0),0)/sm(past.map(dy));ok=1}}
   else{const c=ovNum(cur),L=past.map(x=>ovNum(x));cc=c.cat||L.some(x=>x.cat);for(const p in c.by){const H=L.filter(x=>x.by[p]);if(!H.length){if(c.by[p].v)late.push(NM[p]);continue}ok=1;a+=c.by[p].v/(S.wk?c.by[p].n:1);const d=sm(H.map(x=>S.wk?x.by[p].n:1));u+=sm(H.map(x=>x.by[p].v))/d}}
-  if(!n||!ok||!u)return'<p class="ovsm" role="status">Nothing earlier to compare with.</p>';const g=t3pc(a,u),pd=S.wk?' a day':'',wo=[...late,...(cc?['catering']:[])];
+  if(!n&&S.f.m)return`<p class="ovsm" role="status">The first ${t3day0(S.d)} in ${ovMoN(S.f.m)}, so none before it to compare with.</p>`;if(!n||!ok||!u)return'<p class="ovsm" role="status">Nothing earlier to compare with.</p>';const g=t3pc(a,u),pd=S.wk?' a day':'',wo=[...late,...(cc?['catering']:[])];
   return`<p class="ovsm" role="status">${wo.length?`Without ${wo.map(esc).join(' and ')}, `:''}${t3m(a)}${pd} against ${t3m(u)}${pd} for ${wh}: <b class="${Math.abs(g)<.5?'':t3cls(g)}">${Math.abs(g)<.5?'about the same':Math.abs(g).toFixed(0)+'% '+(g>0?'higher':'lower')}</b></p>`}
 // ---------- the month so far ----------
 function ovMonth(d){const k=ovCh(),x=t3paceD(d,k=='cat'),{C,Pv,mtd,proj,ah,tg,dd,dimC,dimP}=x,W=300,H=92,mx=Math.max(1,k=='cat'?mtd:proj,Pv.at(-1)||0,tg||0)*1.04,X=i=>4+(i-1)*(W-10)/(Math.max(dimC,dimP)-1),Y=v=>H-4-(H-12)*v/mx,pth=a=>a.map((v,i)=>(i?'L':'M')+X(i+1).toFixed(1)+','+Y(v).toFixed(1)).join('');
@@ -8916,7 +8924,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?748aadec"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?0da98da3"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -11869,7 +11877,7 @@ function oaAt(a,b,f){const K=['from','to','range','g','pvm'],o=K.map(k=>V[k]),w=
 let OAPG=null;// the old page of the tab, before oaBuild
 function oaCardAt(key,t,a,b){try{const h=oaAt(a,b,()=>{const o=OAPG();return o&&o.b});if(!h)return'';const e=document.createElement('template');e.innerHTML=h;const x=oaGroup(key,oaCards(e.content)).find(q=>q.t==t);return x?x.h:''}catch(e){console.error(e);return''}}
 // the days a bar is compared with: the same ones oaLine names
-function oaVs(x,T,i,f,u,B){if(f)return{L:T.slice(0,i).map(z=>z.ds),pd:f.k=='week',wh:f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}s`};
+function oaVs(x,T,i,f,u,B){if(f)return{L:T.slice(0,i).map(z=>z.ds),pd:f.k=='week',wh:f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}s${f.m?' in '+ovMoN(f.m):''}`};
   if(u=='d'){const L=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>[y]);return{L,wh:`the ${L.length} ${WDL[wdx(x.a)]}${L.length==1?'':'s'} before`}}
   const q=(u=='w'?x.ds.map(y=>addD(y,-7)):x.ds.map(y=>ovPM(y.slice(0,7))+y.slice(7))).filter(y=>B.includes(y));return{L:q.length?[q]:[],wh:q.length?dsLbl(q[0],q.at(-1)):''}}
 // the table under the bars: parts with their share, then the other numbers. s = {ds, a: days compared, L: lists of earlier days, pd: per day, wh}
@@ -11961,6 +11969,7 @@ function oaDay1(d){V.oad=V.oad==d&&!V.oaf?null:d;ovDraw()}
 function oaSet(k,x){V.oaf={k,v:k=='day'?wdx(x):+x.slice(8),at:x,back:V.oaf?V.oaf.back:V.oad||''};V.oad=x;ovDraw()}
 // week tapped: the tapped day's weekday in that week of each month, or the whole week when no day is picked
 function oaWk(a,all){const f=V.oaf,b=t3base(),n=ovWk(a),d=V.oad,w=f&&f.w!=null?f.w:d?wdx(d):null,z=ovWeek(a.slice(0,7),n,b.at(-1)),L=z?b.filter(x=>x>=z.a&&x<=z.b):[];if(!L.length)return;const x=w==null?null:L.find(y=>wdx(y)==w),back=f?f.back:d||'';V.oaf=x&&!all?{k:'wd',v:n,w,at:x,back}:{k:'week',v:n,w:x?w:null,at:z.a,back};V.oad=x&&!all?x:L.at(-1);ovDraw()}
+function oaMo(a){const[f,d]=ovMoF(V.oaf,a,V.oad);V.oaf=f;V.oad=d;ovDraw()}
 function oaClear(){V.oad=V.oaf&&V.oaf.back||null;V.oaf=null;ovDraw()}
 function oaUnit(u){V.oau=u;V.oaf=null;V.oad=null;ovDraw()}
 // ---------- the chart ----------
@@ -11978,11 +11987,11 @@ function oaChart(X,m,m2){const B=t3base(),L=B.at(-1),ph=isPhone(),N=ph?7:14,u=m.
   const lab=(cl,F)=>`<div class="ovg ${cl}">${C.map(F).join('')}</div>`,pl=t=>c=>`<span class="${c.on?'on':''}">${t(c.x)}</span>`;let rows='';
   if(!dl)rows=lab('ovla',pl(x=>u=='m'?mn(x)+(yr?' '+x.a.slice(2,4):''):+x.a.slice(8)+'–'+ +x.b.slice(8)))+(u=='m'?'':lab('ovla ovmo',pl(mn)));
   else{const W=[];if(!f)T.forEach(({a})=>{const g=W.at(-1),n=ovWk(a);if(g&&g.n==n&&g.m==a.slice(0,7))g.c++;else W.push({n,m:a.slice(0,7),c:1,a})});const wd=a=>WDL[wdx(a)],bt=(k,t,l)=>c=>{const a=c.x.a,on=!!f&&f.k==k,s=on?'Show all days':l(a);return`<button type="button" data-fk="${k}${a}" class="${c.on?'on':''}" aria-pressed="${on}" onclick="${on?'oaClear()':`oaSet('${k}','${a}')`}" aria-label="${s}" title="${s}">${t(a)}</button>`};
-    rows=lab('ovla',bt('day',a=>wd(a).slice(0,2),a=>`Show only past ${wd(a)}s`))+lab('ovla',bt('date',a=>+a.slice(8),a=>`Show only the ${ovNth(+a.slice(8))} of each month`))+(f?lab('ovla ovmo',pl(x=>mn(x)))+lab('ovw ovw1',c=>{const a=c.x.a,n=ovWk(a),on=f.k=='wd',s=on?'Show all days':`Show only week ${n}`;return`<button type="button" data-fk="w${a}" class="${c.on?'on':''}" aria-pressed="${on}" onclick="${on?'oaClear()':`oaWk('${a}')`}" aria-label="${s}" title="${s}">W${n}</button>`})
+    rows=lab('ovla',bt('day',a=>wd(a).slice(0,2),a=>`Show only past ${wd(a)}s`))+lab('ovla',bt('date',a=>+a.slice(8),a=>`Show only the ${ovNth(+a.slice(8))} of each month`))+(f?lab('ovla ovmo',f.k=='date'?pl(mn):ovMoB(f,'oaMo',c=>mn(c.x),WDL[f.m||f.k=='day'?f.v:f.w]))+lab('ovw ovw1',c=>{const a=c.x.a,n=ovWk(a),on=f.k=='wd',s=on?'Show all days':`Show only week ${n}`;return`<button type="button" data-fk="w${a}" class="${c.on?'on':''}" aria-pressed="${on}" onclick="${on?'oaClear()':`oaWk('${a}')`}" aria-label="${s}" title="${s}">W${n}</button>`})
      :`<div class="ovg ovw">${W.map(g=>{const s=`Week ${g.n} of ${ovMon(g.a)}. Show only week ${g.n}${d?` ${wd(d)}s`:' of each month'}`;return`<button type="button" data-fk="w${g.m}${g.n}" style="grid-column:span ${g.c}" onclick="oaWk('${g.a}')" aria-label="${s}" title="${s}">${g.c<2?'W'+g.n:g.c<4?'Week '+g.n:`Week ${g.n}, ${mn(g)}`}</button>`}).join('')}</div>`)}
   // the second number under each bar, while there is room for it
   if(m2&&T.length<=(ph?7:14)){const sh=v=>v==null||isNaN(v)?'–':m2.sh?money(v).replace(/(\d\.\d)\d L/,'$1 L'):m2.ty=='cur'?'₹'+n3(Math.round(v)):oaF(v,m2.ty);rows=lab('ovla oam2',pl(x=>sh(m2.fn(x.ds))))+rows}else m2=null;
-  const i=d?T.findIndex(x=>x.a<=d&&d<=x.b):-1,ti=!f?u=='d'?(T.length&&T.at(-1).a!=L||udOn()?dsLbl(T[0].a,T.at(-1).b):`Last ${T.length} days`):u=='w'?`Last ${T.length} weeks`:'Month by month':f.k=='day'?`Past ${WDL[f.v]}s`:f.k=='date'?`The ${ovNth(f.v)} of each month`:f.k=='wd'?`Week ${f.v} ${ovWN(f.w)}s`:`Week ${f.v} of each month`;
+  const i=d?T.findIndex(x=>x.a<=d&&d<=x.b):-1,ti=!f?u=='d'?(T.length&&T.at(-1).a!=L||udOn()?dsLbl(T[0].a,T.at(-1).b):`Last ${T.length} days`):u=='w'?`Last ${T.length} weeks`:'Month by month':f.m?`${WDL[f.v]}s in ${ovMoN(f.m)}`:f.k=='day'?`Past ${WDL[f.v]}s`:f.k=='date'?`The ${ovNth(f.v)} of each month`:f.k=='wd'?`Week ${f.v} ${ovWN(f.w)}s`:`Week ${f.v} of each month`;
   OASEL={x:i>=0?T[i]:null,T,i,f,u};
   const leg=[...new Map(P.flat().map(z=>[z[2],z[1]]))];
   return`<div class="ovch oach"><div class="ovph"><h2>${esc(m.l)}</h2><small>${ti}</small>${f?`<button type="button" class="ovpl ovon" onclick="oaClear()">Show all days${ovIc(OVI.x,13)}</button>${f.k=='wd'?`<button type="button" class="ovpl" data-fk="wkall" onclick="oaWk('${d||f.at}',1)">Whole week</button>`:wk&&f.w!=null?`<button type="button" class="ovpl" data-fk="wkall" onclick="oaWk('${f.at}')">Only ${ovWN(f.w)}s</button>`:''}`:''}<span class="ovtl"><span class="ovsg oaun" role="group" aria-label="Bars by">${(m.mo?[['m','Months']]:[['d','Days'],['w','Weeks'],['m','Months']]).map(([k,l])=>`<button type="button" data-fk="u${k}" aria-pressed="${u==k}" onclick="oaUnit('${k}')">${l}</button>`).join('')}</span></span></div>
@@ -11991,10 +12000,10 @@ ${oaLine(m,T,vs,i,f,u,B,nm)}<div class="ovlg">${leg.length>1||leg.length&&leg[0]
 // the tapped bar against earlier ones like it
 function oaLine(m,T,vs,i,f,u,B,nm){const F=m.cf||m.fn;if(i<0||vs[i]==null)return`<p class="ovhint">${u=='d'?'Tap a day or a date to see only past ones like it, or a week to see that week of every month. Tap a bar to compare it.':'Tap a bar to compare it with the one before.'}</p>`;
   const x=T[i],av=L=>L.length?sm(L)/L.length:null,pd=m.a&&f&&f.k=='week',one=z=>{const v=F(z.ds);return v==null?null:pd?v/z.ds.length:v};let cur=one(x),old=null,wh='';
-  if(f){const L=T.slice(0,i).map(one).filter(v=>v!=null);old=av(L);wh=f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`${L.length} earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}${L.length==1?'':'s'}`}
+  if(f){const L=T.slice(0,i).map(one).filter(v=>v!=null);old=av(L);wh=f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`${L.length} earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}${L.length==1?'':'s'}${f.m?' in '+ovMoN(f.m):''}`}
   else if(u=='d'){const L=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>F([y])).filter(v=>v!=null);old=av(L);wh=`the ${L.length} ${WDL[wdx(x.a)]}${L.length==1?'':'s'} before`}
   else{const p=u=='w'?x.ds.map(y=>addD(y,-7)):x.ds.map(y=>ovPM(y.slice(0,7))+y.slice(7)),q=p.filter(y=>B.includes(y));if(q.length){old=F(q);wh=dsLbl(q[0],q.at(-1))}}
-  const t=pd?' a day':'';if(old==null||!old&&!oaPt(m.ty))return`<p class="ovsm" role="status"><b>${esc(nm(x))}</b>: ${oaF(cur,m.ty)}${t}. Nothing earlier to compare with.</p>${oaOnly(x,u,f)}`;const g=oaPt(m.ty)?cur-old:(cur-old)/Math.abs(old)*100,s=Math.abs(g)<(oaPt(m.ty)?.05:.5),un=m.ty=='pct'?' points':m.ty=='min'?' min':m.ty=='star'?'':'%';
+  const t=pd?' a day':'';if(old==null||!old&&!oaPt(m.ty))return`<p class="ovsm" role="status"><b>${esc(nm(x))}</b>: ${oaF(cur,m.ty)}${t}. ${f&&f.m&&!i?`The first ${WDL[f.v]} in ${ovMoN(f.m)}, so none before it to compare with.`:'Nothing earlier to compare with.'}</p>${oaOnly(x,u,f)}`;const g=oaPt(m.ty)?cur-old:(cur-old)/Math.abs(old)*100,s=Math.abs(g)<(oaPt(m.ty)?.05:.5),un=m.ty=='pct'?' points':m.ty=='min'?' min':m.ty=='star'?'':'%';
   return`<p class="ovsm" role="status">${esc(nm(x))}${m.cf&&oaCOn()?', without catering':''}: ${oaF(cur,m.ty)}${t} against ${oaF(old,m.ty)}${t} for ${wh}, <b class="${s?'':(g>0)==(m.good>0)?'t3up':'t3dn'}">${s?'about the same':(Math.abs(g).toFixed(oaPt(m.ty)?1:0)+un+(g>0?' higher':' lower'))}</b>. ${oaOnly(x,u,f)}</p>`}
 const oaOnly=(x,u,f)=>`<button type="button" class="ovtx" onclick="V.oaf=null;V.oad=null;dsSet('${x.a}','${x.b}')">Use ${x.a==x.b?'this day':'these days'} on every tab</button>`;
 // ---------- Needs you ----------
@@ -12225,7 +12234,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261230-0730-a63d6ed';
+window.APPV='20261230-0755-885b268';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
