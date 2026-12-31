@@ -842,6 +842,8 @@ body.mlock #nv{display:none!important}
 #mn.lcv .cvb .t3scroll{max-width:100%}
 .cvidx{display:none}
 }
+.tp:has(.mtl){min-width:200px;max-width:min(340px,94vw);padding:12px 14px 8px}.tp .mth:has(+.mtl){flex-wrap:wrap}.tp .mth:has(+.mtl) span{color:var(--mut);font-size:12.5px}
+.tp .mtl{list-style:none;margin:6px 0 0;padding:0}.tp .mtl li{padding:6px 0;border-top:1px solid var(--ln);font-size:13.5px;line-height:1.35;text-align:left;color:var(--ink)}
 
 /* ===== v4 · bento design system ===== */
 :root{--bbg:#F4F6F9;--bbg2:#EDF1F5;--bcard:#FFFFFF;--bink:#18181B;--bmut:#64748B;--bline:rgba(15,23,42,.06);--bline2:#E6EAF0;--bpill:#E9EEF4;--bsh:0 4px 20px -4px rgba(15,23,42,.05);--bsh2:0 10px 30px -10px rgba(15,23,42,.14);
@@ -4890,7 +4892,7 @@ for(const e of m.ex||[]){if(e.v[i]==null)continue;rows.push({n:esc(e.n.replace(/
 const cmp=g=='d'?`Changes under each value are against ${wn(d0)} ${dm(addD(d0,-7))}, the same weekday a week earlier; 4-wk avg is the last four ${WDL[wdx(d0)]}s.`:prev?`Changes are against ${prev.l}${mu?', same dates':', same weekdays'}.`:'';
 return tipTable(esc(b.l),esc(sub),['Value',col2],rows,[cmp,...extra].filter(Boolean).join('<br>'))}
 // ---- plain-text hovers (bars, heatmap cells, small charts) shown in the same box ----
-function tipParse(t){t=String(t||'').trim();if(!t)return'';let head='',rest=t;const k=t.search(/:\s/);if(k>0&&k<70){head=t.slice(0,k);rest=t.slice(k+1).trim()}
+function tipParse(t){t=String(t||'').trim();if(!t)return'';/* 'day: what:' and then one name on each line: a plain list, each name whole on its own line (owner, 31 Dec 2026: brand and location were split over two rows) */const ls=t.match(/^([^\n]{1,70}?):\s([^\n]+):\n([\s\S]+)$/);if(ls)return`<div class="mth"><b>${esc(ls[1])}</b><span>${esc(ls[2])}</span></div><ul class="mtl">${ls[3].split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;let head='',rest=t;const k=t.search(/:\s/);if(k>0&&k<70){head=t.slice(0,k);rest=t.slice(k+1).trim()}
 const parts=rest.split(/\s·\s|\n|,\s(?=[A-Z₹])/).map(x=>x.trim()).filter(Boolean);
 const rows=parts.map(p=>{const m=p.match(/^(.*?)\s*([−\-+]?₹?\d[\d.,]*\s?(?:L|Cr|k|%|min)?)(\s.*)?$/);if(m&&m[1]&&!/\d$/.test(m[1]))return{n:esc(m[1]),dot:tipDot(m[1]),c:[[esc(m[2]),tsm(esc((m[3]||'').trim()))]]};if(m&&!m[1])return{n:'',c:[[esc(m[2]),tsm(esc((m[3]||'').trim()))]]};return{n:'',c:[['',tsm(esc(p))]]}});
 if(!head&&rows.length==1&&!rows[0].n)return`<div class="mth"><b>${esc(t)}</b></div>`;
@@ -8936,7 +8938,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?1d6aac61"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?f8ce1586"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -9804,7 +9806,7 @@ body.v3.oaon #mn{padding-top:0!important}.oapg{margin-top:0!important;padding-to
 .oamain{grid-template-columns:minmax(270px,300px) minmax(0,1fr) minmax(290px,330px);grid-template-rows:minmax(0,1fr)}
 .oamain>*{grid-row:1!important;min-height:0}.oalf{justify-content:flex-start;gap:12px}
 .oahr h2{color:var(--bmut);font:600 14px/1.3 var(--bfb)!important}.oahr .ovbig{font-size:42px;margin-top:4px}
-.oagp{flex-wrap:wrap;border-radius:22px;flex:none}.oagp button{padding:0 9px;font-size:13px}
+.oagp{flex-wrap:wrap;border-radius:22px;flex:none}.oagp button{padding:0 9px;font-size:13px}.oagp button:nth-child(-n+4):first-child:nth-last-child(4),.oagp button:first-child:nth-last-child(4)~button{flex:1 1 40%}
 .oacs{grid-auto-rows:max-content;overflow-y:auto;scrollbar-width:thin;align-content:start;flex:1 1 auto;min-height:0;padding-bottom:2px}
 .oacs strong{font-size:16px}.oacs b{line-height:1.25}
 .oast{display:grid;grid-template-columns:9px 1fr auto;gap:11px;align-items:center;min-height:46px;padding:4px 10px}.oacs .oast strong{font-size:14px;max-width:130px;text-align:right;line-height:1.25}
@@ -11866,6 +11868,27 @@ const oaOwn=(m,P,t)=>{const a=m.fn(P.a),b=P.b&&P.b.length?(m.cf||m.fn)(P.b):null
 // fill the defined numbers from the page's tiles; tiles with no definition become plain rows of the first group
 function oaTiles(G,K){const used=new Set();for(const g of G){g.m=g.m.filter(m=>{const t=K.find(x=>x.l==m.l&&!used.has(x));if(!t)return false;used.add(t);Object.assign(m,{v:t.v,ch:t.ch,sub:t.sub,tip:t.tip});if(m.n)m.l=m.n;return true})}
   for(const t of K)if(!used.has(t))(G.find(g=>g.has&&g.has.test(t.l))||G[0]).m.push({k:'t'+t.l,l:t.l,v:t.v,ch:t.ch,sub:t.sub});return G.filter(g=>g.m.length)}
+// Instagram, Facebook and Google (owner, 31 Dec 2026: "Instagram and Facebook data is available on a day to day level but doesn't show the trend graphs").
+// The daily rows of the accounts (IG_Profile, FB_Page), each day's figures by account. They are read behind the page, which draws again when they arrive
+const OASOC={ig:['IG_Profile','account username',{v:'views',r:'reach',f:'follows',u:'unfollows',en:'accounts engaged',it:'interactions',pv:'profile views',wc:'website clicks',fw:'followers'}],fb:['FB_Page','page',{v:'views',r:'viewers',f:'new followers',en:'engagements',pv:'page visits',vv:'video views',fw:'followers'}]};
+const oaSocD=s=>oaMem('soc'+s,[],()=>{const[t,br,K]=OASOC[s],D={};for(const o of xto(t)||[]){const d=xday(xg(o,'date')),b=msB(xg(o,br));if(!d||!mkBin(b))continue;const x=(D[d]=D[d]||{})[b]=(D[d]||{})[b]||{};for(const k in K){const v=msN(o,K[k]);if(v!=null)x[k]=(x[k]||0)+v}}return D});
+const oaSocB=s=>oaMem('socb'+s,[],()=>{const D=oaSocD(s),S=new Set(Object.values(D).flatMap(Object.keys));return[...MSB.filter(b=>S.has(b)),...[...S].filter(b=>!MSB.includes(b)).sort()]});
+// one figure over some days, by account; null when no day has it
+function oaSocV(s,k,ds){const D=oaSocD(s),o={};let any=0;for(const d of ds)for(const b in D[d]||{}){const v=D[d][b][k];if(v!=null){any=1;o[b]=(o[b]||0)+v}}return any?o:null}
+// followers are a count on a day, not something to add up: the last one of each account by the end of these days, once every account has one
+function oaSocF(s,ds){const D=oaSocD(s),z=ds.at(-1),A=Object.keys(D).filter(d=>d<=z).sort().reverse(),B=oaSocB(s);if(!A.some(d=>d>=ds[0]))return null;let t=0;for(const b of B){const d=A.find(d=>D[d][b]&&D[d][b].fw!=null);if(!d)return null;t+=D[d][b].fw}return B.length?t:null}
+// the account figures begin on the day the import began and can be up to two days late: days before the first day are not compared (cf), and days still missing at the end are left out of the days they are compared with (en)
+const oaSocE=s=>oaMem('soce'+s,[],()=>{const D=Object.keys(oaSocD(s)).sort();return[D[0]||'9',D.at(-1)||'0']});
+const oaEn=(m,s)=>{const n=m.en?s.a.filter(d=>d<=m.en).length:0;return n&&n<s.a.length?Object.assign({},s,{a:s.a.slice(0,n),L:s.pd?s.L:s.L.map(d=>d.slice(0,n))}):s};
+const oaGbp=(k,ds)=>oaMem('gbp',ds,()=>oaAt(ds[0],ds.at(-1),()=>{const g=mkGbp([]);return g?{views:g.tot('views'),calls:g.tot('calls'),dir:g.tot('dir')}:{}}))[k]||null;
+const oaPosts=ds=>oaMem('posts',ds,()=>{const S=new Set(ds),L=(igPosts()||[]).filter(p=>S.has(p.d)&&mkBin(p.br));return L.length?{n:L.length,r:sm(L.map(p=>p.reach))||0,e:sm(L.map(p=>p.eng))||0}:null});
+function oaSocG(P,ds){try{xtState(['IG_Profile','FB_Page'])}catch(e){}const G=[],sum=o=>o?sm(Object.values(o))||0:null;
+  const add=(s,k,l,o)=>oaM(s+k,l,'num',1,d=>sum(oaSocV(s,k,d)),Object.assign({a:1,p:d=>{const o=oaSocV(s,k,d)||{},B=oaSocB(s);return B.map((b,i)=>[o[b]||0,OABC[i%OABC.length],b])}},o)),day='added up day by day',on=L=>L.filter(m=>m.fn(ds)!=null).map(m=>{const s=/^(ig|fb)/.exec(m.k);if(!s||/^ig(n|p[re])$/.test(m.k))return oaOwn(m,P,ds);const[st,en]=oaSocE(s[0]),fn=m.fn;Object.assign(m,{st,en,cf:d=>d.length&&d[0]<st?null:fn(d)});const q=oaEn(m,{a:P.a,L:[P.b]});return oaOwn(m,{a:q.a,b:q.L[0]},ds)}),grp=(k,n,L)=>{const m=on(L);if(m.length)G.push({k,n,m})};
+  const rt=s=>d=>oaR(sum(oaSocV(s,'it',d)),sum(oaSocV(s,'r',d)),100),q=f=>d=>{const x=oaPosts(d);return x?f(x):null},np=oaPosts(ds);
+  grp('ig','Instagram',[add('ig','r','Instagram reach',{sub:day}),add('ig','v','Instagram views'),oaM('igfw','Instagram followers','num',1,d=>oaSocF('ig',d)),add('ig','f','Instagram follows'),oaM('igu','Instagram unfollows','num',-1,d=>sum(oaSocV('ig','u',d)),{a:1}),add('ig','it','Likes, comments, shares, saves'),oaM('iger','Instagram engagement','pct',1,rt('ig'),{sub:'of the people reached'}),add('ig','pv','Instagram profile visits'),add('ig','wc','Website clicks'),oaM('ign','Posts published','num',1,q(x=>x.n),{a:1}),oaM('igpr','Reach of these posts','num',1,q(x=>x.r),{a:1,sub:np?`${n3(np.n)} post${np.n==1?'':'s'}, on the day posted`:''}),oaM('igpe','Engagement on these posts','pct',1,q(x=>oaR(x.e,x.r,100)))]);
+  grp('fb','Facebook',[add('fb','r','Facebook viewers',{sub:day}),add('fb','v','Facebook views'),oaM('fbfw','Facebook followers','num',1,d=>oaSocF('fb',d)),add('fb','f','New Facebook followers'),add('fb','en','Facebook engagements'),add('fb','pv','Facebook page visits'),add('fb','vv','Facebook video views')]);
+  const GB=mkGbp(mkReviews()),mo=GB?GB.mos.join(', '):'';if(GB)G.push({k:'gb',n:'Google',m:[['views','Google profile views',esc(mo)],['calls','Calls from Google'],['dir','Directions asked']].map(([k,l,sub])=>oaM('gb'+k,l,'num',1,d=>oaGbp(k,d),{a:1,mo:1,nc:1,ch:'',sub,v:n3(Math.round(GB.tot(k)))}))});
+  return G}
 const OAN={
  men(R,P){const f=g=>ds=>{const x=oaMen(ds);return x?g(x):null},ch=ds=>{const x=oaMen(ds);return x?Object.entries(x.ch).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>[v,chCol(k),chName(k)]):[]};
   return{P,G:oaTiles([{k:'men',n:'Menu',m:[oaM('s','Item sales','cur',1,f(x=>x.s),{a:1,p:ch}),oaM('q','Items sold','num',1,f(x=>x.q),{a:1}),oaM('b','Bills','num',1,f(x=>x.b),{a:1}),oaM('ib','Items per bill','num2',1,f(x=>oaR(x.q,x.b))),oaM('t5','Top 5 items','pct',-1,f(x=>oaR(sm(Object.values(x.it).sort((a,b)=>b-a).slice(0,5)),x.s,100)))]}],R.K),tab:'men',sec:'Menu'}},
@@ -11891,8 +11914,7 @@ const OAN={
   return{P,G,I,tab:'out',sec:'Outlet',note:hasC?['Changes leave catering out.']:[]}},
  mkt(R,P0,c){const ds=mkDs(),t=oaMk(ds),pl=chn()=='dine'?[]:plats(),P={a:c.ds,b:c.pv||[]},f=g=>d=>g(oaMk(d)),src=Object.keys(MKN).filter(k=>t[k]>0),parts=d=>{const x=oaMk(d);return src.map(k=>[x[k],MKC[k],MKN[k]])};
   const M=[oaM('t','Marketing spend','cur',-1,f(x=>x.t),{a:1,p:parts}),...src.map(k=>oaM(k,MKN[k],'cur',-1,f(x=>x[k]),{a:1,col:MKC[k],p:d=>[[oaMk(d)[k],MKC[k],MKN[k]]]})),t.ns?oaM('ap','Ads as a share of delivery sales','pct',-1,f(x=>oaR(x.zomato+x.swiggy,x.ns,100)),{sub:'Zomato and Swiggy ads'}):null,t.ns+t.dn?oaM('sp','Spend as a share of all sales','pct',-1,f(x=>oaR(x.t,x.ns+x.dn,100))):null].filter(Boolean);M.forEach(x=>oaOwn(x,P,ds));
-  const G=[{k:'spend',n:'Spend',m:M}],W=[],GB=mkGbp(mkReviews()),IG=mkIg(),w=(l,v,sub)=>W.push({k:'r'+l,l,v,sub});if(GB){const mo=GB.mos.join(', ');w('Google profile views',mkC(GB.tot('views')),esc(mo));w('Calls from Google',mkC(GB.tot('calls')));w('Directions asked',mkC(GB.tot('dir')))}
-  if(IG){const g=l=>mkC((IG.M.find(x=>x.l==l)||{v:0}).v);w('Instagram reach',g('Reach'),`${n3(IG.n)} posts`);w('Instagram follows',g('Follows'));if(IG.er!=null)w('Instagram engagement',pctf(IG.er,1),'of the people reached')}if(W.length)G.push({k:'reach',n:'Google and Instagram',m:W});
+  const G=[{k:'spend',n:'Spend',m:M},...oaSocG(P,ds)];
   const I=[];try{if(pl.length)I.push(...fcAdIns(c))}catch(e){console.error(e)}const un=sm(['Ads_Google','Ads_Meta'].flatMap(q=>mkAds(q,q=='Ads_Meta'?'meta':'google',ds)).filter(r=>!r.tg).map(r=>r.sp))||0;if(un>=1&&ctCan())I.push({t:'wn',h:`${money(un)} of Google and Meta spend has no outlet chosen.`,b:'Choose outlets on the campaigns so the spend counts for the right ones.',go:['mkv','ads','Meta ads',{tab:'mkt'}]});
   return{P,ds,G,I,tab:'out',sec:'Ads'}}};
 // ---------- the other buttons in the middle work like Trend (owner, 28 Dec 2026: "All tabs have to work the same way as trend table") ----------
@@ -11929,8 +11951,8 @@ function oaTab(X,t){const A=X.G.flatMap(g=>g.m).filter(m=>m.fn),M=k=>A.find(m=>m
   if(X.key=='fin'&&/^By channel/.test(t)&&M('gs'))return{m:M('gs'),m2:M('kp'),card:1};
   if(X.key=='mkt'){if(/^Google and Meta/.test(t))return{m:oaM('gm','Google and Meta ads','cur',-1,ds=>{const x=oaMk(ds);return x.google+x.meta},{a:1,p:ds=>{const x=oaMk(ds);return[[x.google,MKC.google,MKN.google],[x.meta,MKC.meta,MKN.meta]]}}),card:1};
     // Google sends profile figures by the month only
-    if(/^Google Business/.test(t))return{m:oaM('gbp','Google profile views','num',1,ds=>oaMem('gbp',ds,()=>oaAt(ds[0],ds.at(-1),()=>{const g=mkGbp([]);return g?g.tot('views')||null:null})),{a:1,mo:1}),card:1};
-    if(/^Instagram/.test(t))return{m:oaM('ig','Instagram reach','num',1,ds=>{const S=new Set(ds),L=(igPosts()||[]).filter(p=>S.has(p.d)&&mkBin(p.br));return L.length?sm(L.map(p=>p.reach))||0:null},{a:1,p:ds=>{const S=new Set(ds);return[[sm((igPosts()||[]).filter(p=>S.has(p.d)&&mkBin(p.br)).map(p=>p.reach))||0,'var(--cmb2)','Instagram reach']]}}),card:1}}
+    if(/^Google Business/.test(t))return{m:oaM('gbp','Google profile views','num',1,ds=>oaGbp('views',ds),{a:1,mo:1}),card:1};
+    if(/^Instagram/.test(t))return{m:oaM('ig','Reach of posts, by the day posted','num',1,ds=>{const S=new Set(ds),L=(igPosts()||[]).filter(p=>S.has(p.d)&&mkBin(p.br));return L.length?sm(L.map(p=>p.reach))||0:null},{a:1,p:ds=>{const S=new Set(ds);return[[sm((igPosts()||[]).filter(p=>S.has(p.d)&&mkBin(p.br)).map(p=>p.reach))||0,'var(--cmb2)','Reach of posts, by the day posted']]}}),card:1}}
   return{m:d0,card:1}}
 // the page as it would be with these dates picked; nothing is kept
 function oaAt(a,b,f){const K=['from','to','range','g','pvm'],o=K.map(k=>V[k]),w=OVREC;V.from=a;V.to=b;V.range=0;V.g='d';if(V.pvm!='yoy')V.pvm='mom';OVREC={K:[],I:[]};try{return f()}finally{OVREC=w;K.forEach((k,i)=>V[k]=o[i])}}
@@ -12063,16 +12085,16 @@ function oaChart(X,m,m2){const B=t3base(),L=B.at(-1),ph=isPhone(),N=ph?7:14,u=m.
   const leg=[...new Map(P.flat().map(z=>[z[2],z[1]]))];
   return`<div class="ovch oach"><div class="ovph"><h2>${esc(m.l)}</h2><small>${ti}</small>${f?`<button type="button" class="ovpl ovon" onclick="oaClear()">Show all days${ovIc(OVI.x,13)}</button>${f.k=='wd'?`<button type="button" class="ovpl" data-fk="wkall" onclick="oaWk('${d||f.at}',1)">Whole week</button>`:wk&&f.w!=null?`<button type="button" class="ovpl" data-fk="wkall" onclick="oaWk('${f.at}')">Only ${ovWN(f.w)}s</button>`:''}`:''}<span class="ovtl"><span class="ovsg oaun" role="group" aria-label="Bars by">${(m.mo?[['m','Months']]:[['d','Days'],['w','Weeks'],['m','Months']]).map(([k,l])=>`<button type="button" data-fk="u${k}" aria-pressed="${u==k}" onclick="oaUnit('${k}')">${l}</button>`).join('')}</span></span></div>
 ${ok.length?`<div class="ovstr${f||T.length>16?' ovflt':''}"><div class="ovin" style="--n:${T.length};min-width:${f||T.length>16?T.length*(ph?46:24)+'px':'0'}"><div class="ovg ovbs" role="group" aria-label="${esc(m.l)}, ${ti}">${ln}${bars}</div>${rows}</div></div>`:'<p class="t3empty">No figures for these days.</p>'}
-${oaLine(m,T,vs,i,f,u,B,nm)}<div class="ovlg">${leg.length>1||leg.length&&leg[0][0]!=m.l?leg.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''):''}${us.some(Boolean)?`<span><u></u>Usual for that weekday${m.cf&&oaCOn()?', without catering':''}</span>`:''}${m2?`<span>Under each bar: ${esc(m2.l.toLowerCase().replace(/^(swiggy|zomato)/,q=>q[0].toUpperCase()+q.slice(1)))}</span>`:''}${m.mo?'<span>Google gives these by the month only</span>':''}${lim!=null&&!bar?`<span><u class="oalu"></u>Limit ${oaF(lim,m.ty)}</span>`:''}${!f&&!d&&u=='d'&&T.some(x=>!RS.has(x.a))&&T.some(x=>RS.has(x.a))?`<span>Darker days are the ones counted ${OAWD.includes(X.key)&&!ph&&(V.oat||{})[X.key]?'in the table':'on the left'}</span>`:''}</div></div>`}
+${oaLine(m,T,vs,i,f,u,B,nm)}<div class="ovlg">${leg.length>1||leg.length&&leg[0][0]!=m.l?leg.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''):''}${us.some(Boolean)?`<span><u></u>Usual for that weekday${m.cf&&!m.st&&oaCOn()?', without catering':''}</span>`:''}${m2?`<span>Under each bar: ${esc(m2.l.toLowerCase().replace(/^(swiggy|zomato)/,q=>q[0].toUpperCase()+q.slice(1)))}</span>`:''}${m.mo?'<span>Google gives these by the month only</span>':''}${lim!=null&&!bar?`<span><u class="oalu"></u>Limit ${oaF(lim,m.ty)}</span>`:''}${!f&&!d&&u=='d'&&T.some(x=>!RS.has(x.a))&&T.some(x=>RS.has(x.a))?`<span>Darker days are the ones counted ${OAWD.includes(X.key)&&!ph&&(V.oat||{})[X.key]?'in the table':'on the left'}</span>`:''}</div></div>`}
 // the tapped bar against earlier ones like it
-function oaLine(m,T,vs,i,f,u,B,nm){const F=m.cf||m.fn;if(i<0||vs[i]==null)return`<p class="ovhint">${u=='d'?'Tap a day or a date to see only past ones like it, or a week to see that week of every month. Tap a bar to compare it.':'Tap a bar to compare it with the one before.'}</p>`;
+function oaLine(m,T,vs,i,f,u,B,nm){const F=m.cf||m.fn,xd=m.en?T[i]&&T[i].ds.filter(y=>y<=m.en):T[i]&&T[i].ds;if(i<0||vs[i]==null)return`<p class="ovhint">${u=='d'?'Tap a day or a date to see only past ones like it, or a week to see that week of every month. Tap a bar to compare it.':'Tap a bar to compare it with the one before.'}</p>`;
   if(m.nu&&!f&&u=='d')return`<p class="ovsm" role="status">${catLine(T[i])} ${oaOnly(T[i],u,f)}</p>`;
-  const x=T[i],av=L=>L.length?sm(L)/L.length:null,pd=m.a&&f&&f.k=='week',one=z=>{const v=F(z.ds);return v==null?null:pd?v/z.ds.length:v};let cur=one(x),old=null,wh='';
+  const x=T[i],av=L=>L.length?sm(L)/L.length:null,pd=m.a&&f&&f.k=='week',one=z=>{const v=F(z.ds);return v==null?null:pd?v/(z==x?xd:z.ds).length:v};let cur=one(x),old=null,wh='';
   if(f){const L=T.slice(0,i).map(one).filter(v=>v!=null);old=av(L);wh=f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`${L.length} earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}${L.length==1?'':'s'}${f.m?' in '+ovMoN(f.m):''}`}
   else if(u=='d'){const L=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>F([y])).filter(v=>v!=null);old=av(L);wh=`the ${L.length} ${WDL[wdx(x.a)]}${L.length==1?'':'s'} before`}
-  else{const p=u=='w'?x.ds.map(y=>addD(y,-7)):x.ds.map(y=>ovPM(y.slice(0,7))+y.slice(7)),q=p.filter(y=>B.includes(y));if(q.length){old=F(q);wh=dsLbl(q[0],q.at(-1))}}
-  const t=pd?' a day':'';if(old==null||!old&&!oaPt(m.ty))return`<p class="ovsm" role="status"><b>${esc(nm(x))}</b>: ${oaF(cur,m.ty)}${t}. ${f&&f.m&&!i?`The first ${WDL[f.v]} in ${ovMoN(f.m)}, so none before it to compare with.`:'Nothing earlier to compare with.'}</p>${oaOnly(x,u,f)}`;const g=oaPt(m.ty)?cur-old:(cur-old)/Math.abs(old)*100,s=Math.abs(g)<(oaPt(m.ty)?.05:.5),un=m.ty=='pct'?' points':m.ty=='min'?' min':m.ty=='star'?'':'%';
-  return`<p class="ovsm" role="status">${esc(nm(x))}${m.cf&&oaCOn()?', without catering':''}: ${oaF(cur,m.ty)}${t} against ${oaF(old,m.ty)}${t} for ${wh}, <b class="${s?'':(g>0)==(m.good>0)?'t3up':'t3dn'}">${s?'about the same':(Math.abs(g).toFixed(oaPt(m.ty)?1:0)+un+(g>0?' higher':' lower'))}</b>. ${oaOnly(x,u,f)}</p>`}
+  else{const p=u=='w'?xd.map(y=>addD(y,-7)):xd.map(y=>ovPM(y.slice(0,7))+y.slice(7)),q=p.filter(y=>B.includes(y));if(q.length){old=F(q);wh=dsLbl(q[0],q.at(-1))}}
+  const t=pd?' a day':'';if(m.st&&cur==null)cur=pd?vs[i]/(xd.length||1):vs[i];if(old==null||!old&&!oaPt(m.ty))return`<p class="ovsm" role="status"><b>${esc(nm(x))}</b>: ${oaF(cur,m.ty)}${t}. ${f&&f.m&&!i?`The first ${WDL[f.v]} in ${ovMoN(f.m)}, so none before it to compare with.`:'Nothing earlier to compare with.'}</p>${oaOnly(x,u,f)}`;const g=oaPt(m.ty)?cur-old:(cur-old)/Math.abs(old)*100,s=Math.abs(g)<(oaPt(m.ty)?.05:.5),un=m.ty=='pct'?' points':m.ty=='min'?' min':m.ty=='star'?'':'%';
+  return`<p class="ovsm" role="status">${esc(nm(x))}${m.cf&&!m.st&&oaCOn()?', without catering':''}: ${oaF(cur,m.ty)}${t} against ${oaF(old,m.ty)}${t} for ${wh}, <b class="${s?'':(g>0)==(m.good>0)?'t3up':'t3dn'}">${s?'about the same':(Math.abs(g).toFixed(oaPt(m.ty)?1:0)+un+(g>0?' higher':' lower'))}</b>. ${oaOnly(x,u,f)}</p>`}
 const oaOnly=(x,u,f)=>`<button type="button" class="ovtx" onclick="V.oaf=null;V.oad=null;dsSet('${x.a}','${x.b}')">Use ${x.a==x.b?'this day':'these days'} on every tab</button>`;
 // ---------- Needs you ----------
 function oaNeeds(X,todoX){const al=atAll([{n:X.sec,tab:X.tab,I:X.I}]);if(X.key=='cus')for(const x of al)if(!(chn()=='del'||x.go&&x.go[3]&&x.go[3].chn=='del')){x.tab='cus';x.id=atId(x)}
@@ -12155,7 +12177,7 @@ function oaBelow(key,Y){if(!Y.h)return[{h:'<p class="t3empty">No figures for the
 function oaPicked(key,X){const q=OASEL,x=q.x;if(!x||x.ds.join()==X.ds.join())return null;const s=Object.assign({ds:x.ds,a:x.ds},oaVs(x,q.T,q.i,q.f,q.u,t3base()));
   const Y=oaMem('pg'+key+(q.f?JSON.stringify([q.f.k,q.f.v,q.f.w]):'')+q.u+JSON.stringify([ADJ.th,MAILS?MAILS.length:0,Object.keys(XT).length]),x.ds,()=>oaAt(x.a,x.b,()=>{const R=OVREC,o=OAPG();if(!o||typeof o.b!='string')return null;const c=perDs();if(!c.ds.length||c.ds[0]<x.a||c.ds.at(-1)>x.b)return null;let y=null;try{y=OAN[key](R,ovPer(c),c)}catch(e){console.error(e)}if(!y||!y.G.length)return null;y.key=key;y.ds=y.ds||c.ds;y.I=y.I||R.I;const t=document.createElement('template');t.innerHTML=o.b;y.todoX=oaFix(t.content,key,y);
     // the change is against the same earlier days as the line under the bars
-    const{val,ch}=oaVal(s);for(const g of y.G)for(const m of g.m)if(m.fn){m.cs='';m.ch=m.nc?'':ch(val(m.cf||m.fn,m.ty,m.a),m.ty,m.good).replace('t3up','kmg').replace('t3dn','kmb')}y.P={a:s.a,b:s.L.flat()};y.lb=s.wh+(s.pd?', per day':'');y.s=s;y.h=o.b;return y}))||Object.assign({},X,{ds:x.ds,I:[],G:[],todoX:[],P:{a:s.a,b:[]},lb:'',note:[],s});
+    const{val,ch}=oaVal(s);for(const g of y.G)for(const m of g.m)if(m.fn){m.cs='';m.ch=m.nc?'':ch((m.en?oaVal(oaEn(m,s)).val:val)(m.cf||m.fn,m.ty,m.a),m.ty,m.good).replace('t3up','kmg').replace('t3dn','kmb')}y.P={a:s.a,b:s.L.flat()};y.lb=s.wh+(s.pd?', per day':'');y.s=s;y.h=o.b;return y}))||Object.assign({},X,{ds:x.ds,I:[],G:[],todoX:[],P:{a:s.a,b:[]},lb:'',note:[],s});
   // the same rows as before, in the same order; a dash where these days have no figure
   Y.G=X.G.map(g=>{const y=Y.G.find(z=>z.k==g.k)||{m:[]},K=new Set(g.m.map(m=>m.k));return Object.assign({},g,{m:g.m.map(m=>y.m.find(z=>z.k==m.k)||Object.assign({},m,{v:'—',ch:'',sub:''})).concat(y.m.filter(m=>!K.has(m.k)))})});Y.needs=oaAt(x.a,x.b,()=>oaNeeds(Y,Y.todoX));return Y}
 function oaBuild(h,R){const t=document.createElement('template');t.innerHTML=h;const q=t.content,hd=q.querySelector('header.t3pg'),on=hd&&hd.querySelector('.t3subn .on'),key=oaK();if(!on||!/^(Overview|Summary)$/.test(on.textContent.trim()))return null;
@@ -12302,7 +12324,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261231-1041-b871b2f';
+window.APPV='20261231-1104-2fc1186';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
