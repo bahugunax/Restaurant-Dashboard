@@ -3837,9 +3837,9 @@ const ct=chnTabs();$('#nv').innerHTML=T3GRP.map(([g,ks])=>[g,ks.filter(k=>ct.inc
 const lo=$('#lo');if(lo)lo.innerHTML=`${logoHTML()}<span class="lot"><b>${esc(rname())}</b><small>Swiggy, Zomato and Petpooja</small></span>`}
 
 // ---------- saved views (feature 5) ----------
-const SVK=['dnp','chn','chf','cav','ppmode','tab','salv','cv','menv','outv','monv','kitv','cusv','brand','outlet','g','pf','range','from','to','tday'];
+const SVK=['dnp','chn','ovc','chf','cav','ppmode','tab','salv','cv','menv','outv','monv','kitv','cusv','brand','outlet','g','pf','range','from','to','tday'];
 const svNow=()=>Object.fromEntries(SVK.map(k=>[k,V[k]]).filter(([,v])=>v!==undefined&&v!==null&&v!==''));
-function svApply(o){for(const k of SVK)if(k in o)V[k]=o[k];if(SALV[V.tab])V.salv=V.tab;render()}
+function svApply(o){V.ovc='';for(const k of SVK)if(k in o)V[k]=o[k];if(SALV[V.tab])V.salv=V.tab;render()}
 function svPanel(){const L=ADJ.sv||[];return`<details class="t3sv" ${V.svo||V.svx?'open':''} ontoggle="V.svo=this.open"><summary>Saved views${L.length?` (${L.length})`:''}</summary>${L.map((x,i)=>`<div class="t3svr"><button onclick="svApply(ADJ.sv[${i}].v)" title="Open ${esc(x.n)}">${esc(x.n)}</button><button class="t3x" onclick="ADJ.sv.splice(${i},1);render()" aria-label="Delete saved view ${esc(x.n)}">×</button></div>`).join('')}${V.svx?`<form class="t3svf" onsubmit="event.preventDefault();svSave(this.n.value)"><input name="n" aria-label="Name for this view" placeholder="Name, e.g. Mahabelly weekly" maxlength="40" autofocus><button>Save</button></form>`:`<button class="t3svb" onclick="V.svx=1;render()">+ Save this view</button>`}<button class="t3svb" onclick="svLink()">Copy link to this view</button></details>`}
 function svSave(n){n=String(n||'').trim();if(!n)return;ADJ.sv=ADJ.sv||[];ADJ.sv.push({n,v:svNow()});V.svx=0;t3toast('Saved “'+n+'”');render()}
 function svLink(){const u=location.href.split('#')[0]+'#v='+encodeURIComponent(JSON.stringify(svNow()));try{history.replaceState(null,'',u)}catch(e){}try{navigator.clipboard.writeText(u).then(()=>t3toast('Link copied. Anyone opening this file with the link sees this view.'),()=>t3toast('Copy the address bar to share this view.'))}catch(e){t3toast('Copy the address bar to share this view.')}}
@@ -3920,7 +3920,7 @@ V.tab='tdy';return{b:tdy()}}
 function secOpen(t){const find=()=>[...document.querySelectorAll('#mn details')].find(d=>{const s=d.querySelector('summary');return s&&s.textContent.trim().toLowerCase().startsWith(t.toLowerCase())});let d=find();if(!d||d.offsetParent===null){V.scat='all';V.sq='';render();d=find()}if(!d)return;d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}
 
 // phone: the filter bar folds behind one button that says what is picked
-function fbtn(){const c=ctx('c'),d=c.ds||[],pf=chn()=='del'?(V.pf=='all'?'Swiggy + Zomato':NM[V.pf]):chn()=='dine'?'Dine-in':'Overall',br=V.brand=='all'?'All brands':BRS[V.brand]||V.brand,ol=V.outlet=='all'?'':typeof opLabel=='function'?opLabel().filter(Boolean).join(' '):(outletMap()[V.outlet]||'').split(' · ')[1]||'';return`<button class="t3fbt" aria-expanded="${!!V.fbo}" onclick="V.fbo=!V.fbo;document.body.classList.toggle('fbo',V.fbo);this.setAttribute('aria-expanded',V.fbo)"><span>Filters</span><small>${[pf,br,ol,d.length?d.length+' days':''].filter(Boolean).join(', ')}</small><b aria-hidden="true">${V.fbo?'▴':'▾'}</b></button>`}
+function fbtn(){const c=ctx('c'),d=c.ds||[],pf=chn()=='del'?(V.pf=='all'?'Swiggy + Zomato':NM[V.pf]):chn()=='dine'?'Dine-in':catOn()?'Catering':'Overall',br=catOn()?'':V.brand=='all'?'All brands':BRS[V.brand]||V.brand,ol=V.outlet=='all'?'':typeof opLabel=='function'?opLabel().filter(Boolean).join(' '):(outletMap()[V.outlet]||'').split(' · ')[1]||'';return`<button class="t3fbt" aria-expanded="${!!V.fbo}" onclick="V.fbo=!V.fbo;document.body.classList.toggle('fbo',V.fbo);this.setAttribute('aria-expanded',V.fbo)"><span>Filters</span><small>${[pf,br,ol,d.length?d.length+' days':''].filter(Boolean).join(', ')}</small><b aria-hidden="true">${V.fbo?'▴':'▾'}</b></button>`}
 
 // What drove the change: with no earlier period in view (e.g. All dates), compare the last 7 days with the 7 before
 function drvCardX(c){if(c.pv&&c.pv.length&&c.ds&&c.ds.length)return drvCard(c);const ds=(c.ds||[]).slice(-7);if(!ds.length)return'';const pv=ds.map(d=>addD(d,-7));const h=drvCard({ds,pv});return h?h.replace('<p class="mut" style="margin-top:-6px">','<p class="mut" style="margin-top:-6px">The range in view has no earlier period to compare, so this is the last 7 days against the 7 before. '):''}
@@ -5128,6 +5128,7 @@ share:'<path d="M12 15V3.5"/><path d="M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5V19
 mark:'<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"/>',
 del:'<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7M15.5 17 13 9h-3M13 9h3.5l1.5 5.5M4 13.5l2-4.5h3"/><path d="M15 6h3"/>',
+cat:'<path d="M3 19.5h18M5 16.5a7 7 0 0 1 14 0zM12 9.5V7.5M10.5 7h3"/>',
 dine:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 3.8-3.5 7v3H17"/>',
 all:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'};
 const bic=(k,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BIC[k]}</svg>`;
@@ -5233,7 +5234,7 @@ mtShow('<div class="mth"><b>Details on charts</b></div><p class="mthint">Tap a b
 // One switch in the header decides which part of the business the dashboard shows. Each part
 // has its own short tab row; the same tab key keeps its place where the idea carries over
 // (Sales, Menu, Outlets), so switching keeps you on the matching page.
-const CHNM=[['del','Delivery'],['dine','Dine-in'],['all','Overall']];
+const CHNM=[['del','Delivery'],['dine','Dine-in'],['cat','Catering'],['all','Overall']];
 const CHT={del:['tdy','sal','men','kit','mon','mkt'],dine:['tdy','sal','men','cus','mon','mkt'],all:['tdy','sal','men','cus','mon','mkt']};
 const CHX=['rep','chk','cu'];// reached from the settings menu in every mode
 const CHL0={tdy:'Overview',sal:'Sales',mon:'Finance',kit:'Customer',cus:'Customer',men:'Menu',out:'Outlet',bk:'Bookings',cu:'Explore',rep:'Weekly Report',chk:'Settings'};
@@ -5243,7 +5244,9 @@ const T3NAV0=T3NAV.map(x=>x.slice());
 // chv is the view picked with the icons; chn is what the figures cover: in Overall, the Channel filter can narrow it to delivery or dine-in
 const chn=()=>{const v=chv();return v=='all'&&(V.chf=='del'||V.chf=='dine'&&D.pp)?V.chf:v};
 const chv=()=>{if(!V.chn||!CHT[V.chn])V.chn=V.dine===false?'del':'all';if(V.chn=='dine'&&!D.pp&&(D.swiggy||D.zomato))V.chn='all';return V.chn};
-const chnTabs=()=>CHT[chv()];
+let chnTabs=()=>CHT[chv()];// catch.js: fewer for Catering
+const catOn=()=>V.ovc=='cat'&&chv()=='all'&&!V.chf&&bOk(DBRK),catNone=()=>typeof dvReg=='undefined'||dvReg().state=='none'||rlSmm();// no register connected: no pill
+const chnNow=()=>catOn()?'cat':chv();
 const chnLab=k=>(CHL[chv()]||{})[k]||CHL0[k]||k;
 // the same, narrowed further by the Swiggy, Zomato and Ownly buttons that come with Delivery
 const cfOk=ch=>chOk(ch)&&(chn()!='del'||!V.pf||V.pf=='all'||ch==V.pf);
@@ -5256,8 +5259,8 @@ function chnSync(){cfMap();const m=chv(),f=chn();V.dine=f!='del';if(f!='del')V.p
 for(const x of T3NAV){const k=x[0],b=T3NAV0.find(y=>y[0]==k);x[1]=(CHSH[m]||{})[k]||(b?b[1]:x[1])}
 for(const k in CHL0)BHL[k]=chnLab(k);BHL.rep='Weekly Report · '+(f=='all'?'Combined':f=='dine'?'Dine-in':'Delivery');
 let nk=navKey(V.tab);if(m=='del'&&nk=='cus'){V.tab='kit';nk='kit'}if(m!='del'&&nk=='kit'){V.tab='cus';nk='cus'}if(!chnTabs().includes(nk)&&!CHX.includes(nk))V.tab='tdy';if(V.tab=='dine')V.tab='ov';if(f!='del'&&(V.tab=='cmp'||V.tab=='fun')||f!='dine'&&V.tab=='bk')V.tab='ov';if(f=='dine'&&V.ppc&&V.ppc!='all'&&V.ppc!='dine')V.ppc='all'}
-function chnSet(m){if(!CHT[m]||m==V.chn&&!V.chf)return;V.chn=m;V.chf='';cfCus();V.svx=0;chnSync();render();try{if(matchMedia('(hover: none)').matches){let t=$('#chtoast');if(!t){t=document.createElement('div');t.id='chtoast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='Showing '+CHNM.find(x=>x[0]==m)[1];t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}}catch(e){}try{window.scrollTo(0,0)}catch(e){}}
-const chnHTML=cls=>`<div class="bchn ${cls||''}" role="group" aria-label="Show">${CHNM.map(([k,l])=>`<button type="button" class="${chv()==k?'on':''}" aria-pressed="${chv()==k}" aria-label="${l}" data-tt="${l}" onclick="chnSet('${k}')"${k=='dine'&&!D.pp?' disabled data-tt="Dine-in: load the Petpooja tab first"':''}>${bic(k)}</button>`).join('')}</div>`;
+function chnSet(m){if(m=='cat')return catPick();if(!CHT[m]||m==V.chn&&!V.chf&&!catOn())return;V.ovc='';V.chn=m;V.chf='';cfCus();V.svx=0;chnSync();render();try{if(matchMedia('(hover: none)').matches){let t=$('#chtoast');if(!t){t=document.createElement('div');t.id='chtoast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='Showing '+CHNM.find(x=>x[0]==m)[1];t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}}catch(e){}try{window.scrollTo(0,0)}catch(e){}}
+const chnHTML=cls=>`<div class="bchn ${cls||''}" role="group" aria-label="Show">${CHNM.filter(x=>x[0]!='cat'||!catNone()).map(([k,l])=>`<button type="button" class="${chnNow()==k?'on':''}" aria-pressed="${chnNow()==k}" aria-label="${l}" data-tt="${l}" onclick="chnSet('${k}')"${k=='dine'&&!D.pp?' disabled data-tt="Dine-in: load the Petpooja tab first"':''}>${bic(k)}</button>`).join('')}</div>`;
 function ppBadge(){const g=$('#bgr');if(!g)return;let e=g.querySelector('.bppm');const L=ppFilled();if(!V.ppmode||!L.length||chn()=='dine'){if(e)e.remove();return}
 const h=`<button type="button" class="bppm" onclick="V.vo=true;render();setTimeout(()=>{const d=document.querySelector('details.vo');if(d){d.open=true;d.scrollIntoView({block:'nearest'})}},60)" title="${esc(ppModeTxt())}"><i aria-hidden="true"></i>Petpooja mode · ${L.map(x=>NM[x.p]+' '+ppRange(x.ds)).join(', ')}</button>`;if(e)e.outerHTML=h;else{const sb=g.querySelector('.bsb');if(sb)sb.insertAdjacentHTML('beforebegin',h);else g.insertAdjacentHTML('beforeend',h)}}
 function chnDraw(){try{ppBadge()}catch(e){}const sd=document.querySelector('aside.sd');if(sd){let w=sd.querySelector('.bchn.bchh');const h=chnHTML('bchh');if(!w){sd.insertBefore(document.createRange().createContextualFragment(h),sd.querySelector('#nv'))}else w.outerHTML=h}}
@@ -8119,7 +8122,7 @@ function ovPickMo(a){const[f,d]=ovMoF(V.ovf,a,t3day());V.ovf=f;ovDay(d,1)}
 const ovMoN=m=>ovMon(m+'-01')+(m.slice(0,4)==t3base().at(-1).slice(0,4)?'':' '+m.slice(0,4));
 const ovMoB=(f,go,t,w)=>c=>{const a=c.x.a,s=f.m?`Show all past ${w}s`:`Show only ${w}s in ${ovMoN(a.slice(0,7))}`;return`<button type="button" data-fk="mo${a}" class="${c.on?'on':''}" aria-pressed="${!!f.m}" onclick="${go}('${a}')" aria-label="${ovMon(a)}. ${s}" title="${s}">${t(c)}</button>`};
 function ovClear(){const b=V.ovf&&V.ovf.back;V.ovf=null;V.tcmp=null;if(b){V.tday=b.d;V.tdl=b.l}ovDraw()}
-function ovPickCh(k){if(k=='cat'){V.ovc='cat';if(chn()!='all'){V.chn='all';V.chf='';chnSync()}return ovDraw()}V.ovc='';if(chn()==k)return ovDraw();const y=scrollY;chnSet(k);if(isPhone())scrollTo(0,y)}
+function ovPickCh(k){if(k=='cat')return catPick();V.ovc='';if(chn()==k)return ovDraw();const y=scrollY;chnSet(k);if(isPhone())scrollTo(0,y)}
 function ovBrand(b){V.brand=b;V.outlet='all';V.om=[];render()}
 function ovOutlet(id){const k=id.split('|').slice(2).join('|');if(!outletMap()[k])return;V.brand=k.split('|')[0];V.outlet=k;V.tab='ov';render();scrollTo(0,0)}
 document.addEventListener('click',e=>{const d=document.querySelector('details.ovbm[open]');if(d&&!d.contains(e.target))d.open=false});
@@ -8924,7 +8927,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?297adfcb"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?c39a4423"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -9993,6 +9996,9 @@ body.v3 #mn .gfr[aria-pressed=true]{background:var(--bline2);border-color:var(--
 body.v3 #mn .t3scroll:has(>.ktt){max-height:none!important}
 .oatb .oask{cursor:pointer}.oask th button{display:inline-flex;align-items:center;min-height:32px;margin:-6px 0;padding:0 10px 0 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.oask:hover>*{background:var(--bpill)}.oask.on>*{background:var(--bpill);font-weight:700}.oask.oaoff{opacity:.55}.oask.oaoff:hover{opacity:1}
 @media(max-width:700px){.oask th button{min-height:44px}}
+/* Catering's own view (catch.js): its brand is always the restaurant's, and Sales has one page */
+body.oncat #fb .sg[aria-label=Brand],body.oncat #mn .t3subn:has(>button:only-child){display:none!important}
+.catt :is(th,td).t3num{text-align:right}.catt .oatt>*{font-weight:700}
 </style><script id="mkt2js">// mkt2.js — Marketing page, redesigned in the bento style of the login screen and the redesigned pages:
 // a row of pastel number tiles up top, then spend, outlets, campaigns, reviews, Google Business Profile and Instagram.
 // Same data as Duet's page (mkAds, mkManual, mkReviews, adsSpend, the GBP Raw / IG Raw tabs); only the layout is new.
@@ -11319,7 +11325,7 @@ const FCR={costs:'pl',keep:'sum',match:'match',sum:'sum',pay:'pay',fix:'fix'};
 // (All, Delivery, Dine-in) that narrows whatever page you are on, next to Brand and Outlet.
 SALV.score=1;SALV.oads=1;SALV.bk=1;// Bookings is a tab of dine-in Sales
 // before drawing: the Channel filter opens the matching view, and links to a page of one view go there
-function cfFix(){cfMap();if(V.tab=='oads'&&chn()!='del')V.tab='score';
+function cfFix(){if(typeof catFix=='function')catFix();cfMap();if(V.tab=='oads'&&chn()!='del')V.tab='score';
  if(V.tab=='bk'&&chn()!='dine'&&D.pp){V.chn='dine';V.chf='';chnSync()}
  if(V.tab=='kit'&&V.chn=='all'){if(['speed','cust'].includes(V.kitv)){V.chn='del';chnSync()}else{V.tab='cus';V.cav=V.kitv=='rev'?'rev':'ov'}}
  if(V.chn=='all'&&V.chf){V.chn=V.chf;V.chf='';chnSync()}}
@@ -11329,14 +11335,14 @@ function cfFix(){cfMap();if(V.tab=='oads'&&chn()!='del')V.tab='score';
 function cfSet(k){chnSet(k)}
 // Customer keeps its place between views: reviews stay reviews, anything else opens the overview
 let CUREV=0;function cfCus(){if(V.tab=='cus'||V.tab=='kit'){V.kitv=CUREV?'rev':'all';V.dgv=CUREV?'rev':'gov';V.cav=CUREV?'rev':'ov'}}
-const CFL=[['all','All'],['del','Delivery'],['dine','Dine-in']];
-const cfBtns=()=>CFL.map(([k,l])=>`<button type="button" class="${chn()==k?'on':''}" aria-pressed="${chn()==k}" onclick="cfSet('${k}')"${k=='dine'&&!D.pp?' disabled title="Load the Petpooja tab first"':''}>${l}</button>`).join('');
+const CFL=[['all','All'],['del','Delivery'],['dine','Dine-in'],['cat','Catering']];
+const cfBtns=()=>CFL.filter(x=>x[0]!='cat'||!catNone()).map(([k,l])=>`<button type="button" class="${(catOn()?'cat':chn())==k?'on':''}" aria-pressed="${(catOn()?'cat':chn())==k}" onclick="cfSet('${k}')"${k=='dine'&&!D.pp?' disabled title="Load the Petpooja tab first"':''}>${l}</button>`).join('');
 {const _f=fbar;fbar=function(){return _f.apply(this,arguments).replace('<div class="fg">',()=>`<div class="fg"><span class="sg cfsg" role="group" aria-label="Channel">${cfBtns()}</span>`)}}
 // pages without the filter bar get it beside their brand buttons
 {const _r=v3route;v3route=function(){const r=_r.apply(this,arguments);if(r&&!r.bar&&typeof r.b=='string'&&V.tab!='chk'){const c=`<div class="t3chips cfch" role="group" aria-label="Channel">${cfBtns()}</div>`,q=/<(div|span) class="t3chips" role="group" aria-label="Brand">/;
   if(q.test(r.b))r.b=r.b.replace(q,m=>c+m);else if(V.tab=='tdy'||V.tab=='rep')r.b=r.b.replace('</header>',()=>c+'</header>')}return r}}
-{const _h=setHome;setHome=function(){V.chf='';return _h.apply(this,arguments)}}
-{const _s=sfResetView;sfResetView=function(){const o=_s.apply(this,arguments);V.chf='';return o}}
+{const _h=setHome;setHome=function(){V.chf='';V.ovc='';return _h.apply(this,arguments)}}
+{const _s=sfResetView;sfResetView=function(){const o=_s.apply(this,arguments);V.chf='';V.ovc='';return o}}
 // ---------- Sales ----------
 const cfNone=t=>`<div class="c empty">${t}</div>`;
 // Petpooja's own outlet names, shown the way the rest of the dashboard writes them
@@ -11672,7 +11678,7 @@ function ctPage(){const g=fnGate('Catering');if(g)return g;if(!CTR.state){setTim
 
 // dnsales.js (27 Dec 2026): Dine-in > Sales > Overview in the same order and look as Delivery: key numbers, sales and average bill by month,
 // key metrics, monthly comparison, brand-wise sales and marketing spends. The dine-in cards (platforms, busy hours, outlets) follow below.
-// Catering is a sales channel here, never a spend (owner, 27 Dec 2026). Its events come from the catering register (cater.js), before GST like dine-in,
+// Catering is sales, never a spend (owner, 27 Dec 2026), and is not counted in dine-in (31 Dec 2026). Its events come from the catering register (cater.js), before GST like dine-in,
 // shown to everyone who sees Sales. Without Finance access only dates, amounts, guests and outlets arrive, never customers. The spend is Meta and Google ads given to dine-in, plus the discounts on dine-in bills.
 const DVM={cur:1,label:'Sales'},DVS={cur:1,label:'marketing spend'};
 // ---- dine-in, one small total per day, for the brand, outlet and platform picked ----
@@ -11689,7 +11695,8 @@ function dvKey(){return AUTH&&AUTH.email?sheetId()+'|cater|'+String(AUTH.email).
 async function dvKeep(rows){const k=dvKey();if(k)await cSet(k,rows&&{a:rows.map(({d,ol,pax,net,oth,gst,st,tot})=>({d,ol,pax,net,oth,gst,st,tot})),t:Date.now(),day:cday()})}
 async function dvKept(){const k=dvKey();if(!k||DVK.k==k)return;const x=await cGet(k);if(x&&Array.isArray(x.a)){DVK.rows=x.a;DVK.k=k}}
 const dvCBr=()=>chn()!='all'&&bOk('Mahabelly')||bOk(DBRK);// in the overall view “Mahabelly” means delivery
-const dvCOn=()=>dvReg().state=='ok'&&!dnpCur()&&dvCBr();
+// never in the Dine-in view: catering is not part of dine-in sales (owner, 31 Dec 2026), it has its own view (catch.js)
+const dvCOn=()=>chn()!='dine'&&dvReg().state=='ok'&&!dnpCur()&&dvCBr();
 function dvRows(A){let last='';const n=v=>v===''||v==null?null:+v;return A.map(([raw,ol,pax,net,oth,gst,st,tot,due])=>{const d=ctDate(raw,last);if(d)last=d;const x={d,ol,pax:n(pax),net:n(net),oth:n(oth)||0,gst:n(gst),st:n(st)||0};x.tot=n(tot)??n(due)??(x.net!=null?x.net+x.oth+(x.gst||0)+x.st:null);return x})}
 async function dvRLoad(){if(DVR.state)return;DVR.state='busy';try{const r=authUrl()&&AUTH?await sdTry(()=>fnCall({action:'cater_sales'})):null;if(r&&r.ok){DVR.rows=dvRows(r.rows);DVR.state='ok';dvKeep(DVR.rows)}else{DVR.state=!r||r.unset||/unknown action/i.test(r.error||'')?'none':'err';if(DVR.state=='none')dvKeep(null)}}catch(e){DVR.state='err'}render()}
 {const _u=ctUse;ctUse=function(A,src){const o=_u.apply(this,arguments);if(src=='live')dvKeep(CTR.rows);return o}}
@@ -11721,7 +11728,7 @@ function dvKpis(c){const{ds,pv,P}=c,w=c.pvw||[],pb=gG('m')&&P.length>1?P.at(-2):
  const sp1=fn=>P.length>1?spark(P.map(b=>fn(b.dates)),'var(--ac)'):'',K=Object.keys(S.ch).sort((a,b)=>(b==DNSELF)-(a==DNSELF)||S.ch[b]-S.ch[a]),SG=[...K.map(k=>({n:k,c:dAggCol(k),v:S.ch[k]})),...(C?[{n:'Catering',c:DVC,v:C.v}]:[])],tt=sm(SG.map(x=>x.v))||1;
  return`<div class="kp">${kpi(dvNm()+' sales',fmt(t,DVM),kd(t,dvT('all',pv),dvT('all',w),c,prorate(t,c),pb?dvT('all',pb.full):null)+(C?`<small class="mut">Dine-in ${fmt(S.v,DVM)} · Catering ${fmt(C.v,DVM)}</small>`:''),sp1(d=>dvT('all',d)))}${kpi('Bills',fmt(S.n,{}),kd(S.n,n(B),n(W),c,prorate(S.n,c),n(F))+(C?`<small class="mut">and ${n3(C.n)} catering event${C.n==1?'':'s'}</small>`:''),sp1(d=>n(dvSum(d))))}${kpi('Average bill',fmt(ab(S),DVM),kd(ab(S),ab(B),ab(W),c)+(C?'<small class="mut">Dine-in only</small>':''))}<div class="k dvsh">${donut(SG)}<div style="min-width:0"><small>${SG.length>1?`Share of sales · centre = ${esc(SG[0].n)}`:'Share of sales'}</small>${SG.map(x=>{const q=100*x.v/tt;return`<div class="ms"><i style="background:${x.c}"></i>${esc(x.n)} <b>${fmt(x.v,DVM)}</b> <span class="mut">${x.v>0&&q<1?'&lt;1':q.toFixed(0)}%</span></div>`}).join('')}</div></div></div>`}
 // where catering stands
-function dvCNote(c){const G=dvReg(),fin=fnOk();if(dnpCur()||!dvCBr())return'';const op=fin?` <button type="button" class="t3lnk" onclick="V.tab='mon';V.monv='cater';render()">Open Catering</button>`:'';
+function dvCNote(c){const G=dvReg(),fin=fnOk();if(chn()=='dine'||dnpCur()||!dvCBr())return'';const op=fin?` <button type="button" class="t3lnk" onclick="V.tab='mon';V.monv='cater';render()">Open Catering</button>`:'';
  if(G.state=='ok'){const x=V.outlet!='all'?dvCNo(c.ds):0;return`<div class="dvn dvc">Catering is from the catering register, before GST and by event date. It is not in Petpooja.${x?` ${n3(x)} event${x>1?'s':''} in these dates ${x>1?'have':'has'} no outlet in the register, so ${x>1?'they are':'it is'} left out here.`:''}${op}</div>`}
  if(G.state=='err')return`<div class="dvn dvc">The catering register could not be opened, so catering is left out of these numbers. <button type="button" class="t3lnk" onclick="dvReg().state='';render()">Try again</button></div>`;
  if(G.state=='none')return`<div class="dvn dvc">Catering is not connected yet, so it is left out of these numbers.${op}</div>`;return'<div class="dvn dvc" role="status">Reading the catering register.</div>'}
@@ -11758,7 +11765,7 @@ function dvMkt(c){const P=c.P,on=dvAdOn(),n=dvAdN(),st=dnpCur()?{}:xtState(['Ads
  const S=on?[dvSer(P,n,'#0866FF',f('ad'),o),dvSer(P,'Discounts','var(--mkdl)',f('dg'),o),dvSer(P,'Combined spend',COL.all,f('sp'),Object.assign({p:'all'},o))]:[dvSer(P,'Discounts','var(--mkdl)',f('dg'),Object.assign({p:'all'},o))];
  const EX=[...(on?[{n:'Ads %',c:'var(--mkal)',v:pct.map(x=>x&&x.ap),f:pf,mx,inv:true,dash:'6 4'}]:[]),{n:'Discount %',c:'var(--mkdl)',v:pct.map(x=>x&&x.dp),f:pf,mx,inv:true,dash:'2 4'}],A=on?dvAds(c.ds):null;
  const nt=dnpCur()?'Ads are not split by dining app, so only discounts are shown here.':st.wait?'Reading the ad spend.':!on?'Ad spend could not be read, so only discounts are shown.':A&&A.un>=1?`${fmt(A.un,DVS)} of the ad spend in these dates is on campaigns with no outlet chosen, so all of it is counted here, as on Marketing. <button type="button" class="t3lnk" onclick="V.tab='mkt';V.mkv='ads';render()">Choose outlets</button>`:'';
- return`<div class="c"><h2>Marketing spends</h2><p class="mut" style="margin-top:-4px">Spend = ${on?n+' given to dine-in, without GST, + d':'D'}iscounts on dine-in bills. Percentages are on dine-in gross sales (sales × 105% + discount), as on Delivery. Catering is sales and is not part of the spend or the percentages. Less spend shows green.</p>${chart(P,S,{cur:1},EX)}${nt?`<p class="mut dvn">${nt}</p>`:''}</div>`}
+ return`<div class="c"><h2>Marketing spends</h2><p class="mut" style="margin-top:-4px">Spend = ${on?n+' given to dine-in, without GST, + d':'D'}iscounts on dine-in bills. Percentages are on dine-in gross sales (sales × 105% + discount), as on Delivery. Less spend shows green.</p>${chart(P,S,{cur:1},EX)}${nt?`<p class="mut dvn">${nt}</p>`:''}</div>`}
 // ---- the page ----
 function dvPage(){dvLoad();if(!dnpCur())xtState(['Ads_Meta','Ads_Google','Campaign_Map']);
  const C=dctx(),c0=ctx('c'),c=Object.assign({},c0,C.picked&&c0.P.length?{ds:C.ds,pv:C.pv}:{ds:C.ds,pv:[],P:C.ds.map(d=>({l:dm(d),dates:[d]}))}),B=dbills(drows(C.ds)),Bp=C.pv.length?dbills(drows(C.pv)):null,m=gG('m');
@@ -11768,6 +11775,37 @@ function dvPage(){dvLoad();if(!dnpCur())xtState(['Ads_Meta','Ads_Google','Campai
 function dvOv(ds){dvLoad();return dvCat(ds)}
 {const _o=ovSeries;ovSeries=function(Q,S,P,DI){const L=_o.apply(this,arguments);if(!DI||!dvCOn())return L;const cm=L.pop(),t=ds=>{const c=dvCat(ds);return c?c.v:null},ct=dvSer(P,'Catering',DVC,t,{m:S,p:'cater'}),ad=(a,b)=>a==null?a:a+(b||0);
  return[...L,ct,Object.assign({},cm,{n:'Combined incl. dine-in and catering',v:cm.v.map((x,i)=>ad(x,ct.v[i])),w:cm.w?cm.w.map((x,i)=>ad(x,ct.w[i])):cm.w,pr:ad(cm.pr,ct.pr),T:ds=>ad(T('all',S,ds),t(ds))})]}}
+
+// catch.js (31 Dec 2026): Catering is a view of its own beside Delivery and Dine-in. Owner: "Add catering as a pill in the top bar separate from dine in
+// as it is not a part of dine in sales". The view is V.chn 'all' with V.ovc 'cat', as the Overview already had it, so nothing else needs a new channel.
+// It has only the tabs catering has figures for: Overview, Sales, and Finance (its Catering page) for people with Finance. Opening anything else leaves it.
+// catOn (is it open) is in chn.js, because the first drawing happens before this file is read.
+const CATT=()=>fnOk()?['tdy','sal','mon']:['tdy','sal'];
+{const _c=chnTabs;chnTabs=function(){return catOn()?CATT():_c.apply(this,arguments)}}
+function catPick(){const y=scrollY,ov=V.tab=='tdy';V.ovc='cat';V.brand=bOk(DBRK)?V.brand:'all';if(chv()!='all'||V.chf){V.chn='all';V.chf='';V.svx=0;chnSync()}
+  if(!ov){const k=navKey(V.tab);if(k=='mon'&&fnOk())V.monv='cater';else V.tab='ov'}
+  dvLoad();ovDraw();try{scrollTo(0,ov&&isPhone()?y:0)}catch(e){}}
+// before each drawing: a link, a search result or a brand that catering has nothing for goes back to All
+function catFix(){if(V.ovc!='cat')return;if(!catOn())return void(V.ovc='');const k=navKey(V.tab);if(V.tab=='tdy'||V.tab=='chk'||V.tab=='set'||V.tab=='ov')return;
+  if(k=='mon'&&fnOk()&&(V.monv=='cater'||V.monv=='cashc'&&(V.oat||{})['mon Cash and catering']=='Catering'))return;V.ovc=''}
+{const _g=go3;go3=function(k){if(catOn()){if(k=='sal')V.salv='ov';if(k=='mon'&&fnOk())V.monv='cater'}return _g.apply(this,arguments)}}
+{const _r=render;render=function(){const o=_r.apply(this,arguments);document.body.classList.toggle('oncat',catOn());return o}}
+// ---- its Sales page: read by ovall.js like the other tabs ----
+const catL=ds=>ds.length?dvCL().filter(x=>x.d>=ds[0]&&x.d<=ds.at(-1)):[],catO=x=>x.ol||'No outlet noted';
+function catPage(){dvLoad();const c=perDs(),L=catL(c.ds),B=catL(c.pv||[]),nt=dvCNote(c),t=sm(L.map(dvCv))||0,by=L=>{const o={};for(const x of L){const y=o[catO(x)]=o[catO(x)]||{n:0,v:0,p:0};y.n++;y.v+=dvCv(x);y.p+=x.pax||0}return o},A=by(L),P=by(B),em=`<p class="t3empty">No events in these dates.</p>`,num=v=>v?n3(v):'—';
+  const hd=pageHd('Sales','Catering events, before GST and by event date.',t3subnav('V.catv',[['ov','Overview']],'ov'));if(!dvCOn())return hd+(nt||'<div class="dvn dvc" role="status">Reading the catering register.</div>');
+  const O=Object.keys({...A,...P}).map(n=>({n,...(A[n]||{n:0,v:0,p:0}),ol:n,pv:(P[n]||{}).v||0})).sort((a,b)=>b.v-a.v),ch=x=>{if(!x.pv)return'—';const g=100*(x.v-x.pv)/x.pv;return`<span class="${Math.abs(g)<.5?'':g>0?'t3up':'t3dn'}">${Math.abs(g)<.5?'no change':(g>0?'+':'−')+Math.round(+Math.abs(g).toFixed(1))+'%'}</span>`};
+  const tb=(H,b)=>`<div class="t3scroll"><table class="t3tb catt"><thead><tr>${H.map((h,i)=>`<th scope="col"${i?' class="t3num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>`,td=a=>a.map(v=>`<td class="t3num">${v}</td>`).join('');
+  return`${hd}<section class="t3p"><div class="t3ph"><h2>Outlets</h2></div>${O.length?tb(['Outlet','Events','Guests','Sales','Share','Change'],O.map(x=>`<tr><th scope="row">${esc(x.ol)}</th>${td([num(x.n),num(x.p),money(x.v),t?pctf(100*x.v/t,0):'—',ch(x)])}</tr>`).join('')+(O.length>1?`<tr class="oatt"><th scope="row">Total</th>${td([n3(L.length),num(sm(L.map(x=>x.pax||0))),money(t),t?'100%':'—',ch({v:t,pv:sm(B.map(dvCv))||0})])}</tr>`:'')):em}</section>
+<section class="t3p"><div class="t3ph"><h2>Events</h2></div>${L.length?tb(['Date','Outlet','Guests','Sales','Per guest'],[...L].sort((a,b)=>a.d<b.d?1:-1).map(x=>`<tr><th scope="row">${t3short(x.d)}, ${t3day0(x.d).slice(0,3)}</th>${td([esc(catO(x)),num(x.pax),money(dvCv(x)),x.pax?money(dvCv(x)/x.pax):'—'])}</tr>`).join('')):em}</section>${nt}`}
+{const _v=v3route;v3route=function(){return V.tab=='ov'&&catOn()?{b:catPage(),bar:1}:_v.apply(this,arguments)}}
+// the numbers on the left and the bars. nu: no "usual" line, because events don't follow the days of the week
+function catX(R,P,c){if(!dvCOn())return null;const f=g=>ds=>{const x=dvCat(ds);return x?g(x):null},ols=[...new Set(dvCL().map(catO))].sort(),col=n=>ols.length<2?'var(--ovcat)':OABC[ols.indexOf(n)%OABC.length],parts=ds=>{const o={};for(const x of catL(ds))o[catO(x)]=(o[catO(x)]||0)+dvCv(x);return ols.map(n=>[o[n]||0,col(n),n])},r=(a,b,m=1)=>b?m*a/b:null;
+  const M=[oaM('all','Catering sales','cur',1,f(x=>x.v),{a:1,nu:1,p:parts}),oaM('ce','Events','num',1,f(x=>x.n),{a:1,nu:1,col:'var(--ovcat)'}),oaM('ca','Average event','cur',1,f(x=>r(x.v,x.n))),oaM('cp','Guests served','num',1,f(x=>x.pax),{a:1,nu:1,col:'var(--ovcat)'}),oaM('cg','Spend per guest','cur',1,f(x=>r(x.pv,x.pax)),{sub:'Events that note their guests'}),oaM('ch','Share of all sales','pct',1,ds=>{const x=oaSal(ds);return r(x.cat,(x.v||0)+x.cat,100)})];M.forEach(x=>oaOwn(x,P,c.ds));
+  const n=V.outlet=='all'&&c.ds.length?dvCNo(c.ds):0,I=n?[{t:'wn',h:`${n3(n)} catering event${n>1?'s have':' has'} no outlet in the register.`,b:'It counts in the total, but not when one outlet is picked.'.replace(/^It counts/,n>1?'They count':'It counts'),go:fnOk()?['monv','cater','Catering',{tab:'mon'}]:null}]:[];
+  return{P,G:[{k:'cat',n:'Catering',m:M}],I,tab:'out',sec:'Catering',note:['Before GST, by event date.']}}
+// the line under the bars for one day: its events instead of a comparison with other days
+function catLine(x){const L=catL(x.ds);return`<b>${t3long(x.a)}</b>: ${L.length?`${money(sm(L.map(dvCv))||0)} from ${n3(L.length)} event${L.length==1?'':'s'}, ${esc([...new Set(L.map(catO))].join(' and ').replace('No outlet noted','no outlet noted'))}${sm(L.map(z=>z.pax||0))?`, ${n3(sm(L.map(z=>z.pax||0)))} guests`:''}`:'no events'}.`}
 
 // ===== ovall.js (27 Dec 2026): the overview of Sales, Menu, Customer, Finance and Marketing on one screen, like the main Overview =====
 // Owner, 27 Dec 2026: "Redesign overview section of all tabs in similar manner". Left: the picked number, big, with the tab's other numbers as rows to tap.
@@ -11783,7 +11821,7 @@ const oaCOn=()=>chn()=='dine'?typeof dvCOn!='undefined'&&dvCOn():hmCOn();
 const oaPt=ty=>ty=='pct'||ty=='min'||ty=='star';
 // ---------- each number worked out once per view ----------
 let OAC={s:'',m:new Map()};
-function oaSig(){return[pfData(),pfSigF(),chn(),V.pf,V.brand,V.bm,V.outlet,V.om,V.ppm2,dnpCur(),dvCOn(),dvReg().rows.length,FN.state,fnHas()?FN.Orders.length+'/'+FN.Charges.length:'',Object.keys(XT).map(k=>k+(XT[k]&&XT[k].t||'')+(XT[k]&&XT[k].rows?XT[k].rows.length:0)),JSON.stringify([ADJ.cd,ADJ.cdo,ADJ.comm,ADJ.commp,ADJ.mct,ADJ.mcb])].join('#')}
+function oaSig(){return[pfData(),pfSigF(),chn(),V.ovc,V.pf,V.brand,V.bm,V.outlet,V.om,V.ppm2,dnpCur(),dvCOn(),dvReg().rows.length,FN.state,fnHas()?FN.Orders.length+'/'+FN.Charges.length:'',Object.keys(XT).map(k=>k+(XT[k]&&XT[k].t||'')+(XT[k]&&XT[k].rows?XT[k].rows.length:0)),JSON.stringify([ADJ.cd,ADJ.cdo,ADJ.comm,ADJ.commp,ADJ.mct,ADJ.mcb])].join('#')}
 const oaMem=(k,ds,f)=>{const q=k+'|'+chn()+'|'+(ds.length?ds[0]+ds.at(-1)+ds.length:'');if(OAC.m.has(q))return OAC.m.get(q);const v=f();OAC.m.set(q,v);return v};
 // day by day totals, so a chart doesn't read every bill again for every bar
 const oaDay=(k,rows,make)=>oaMem(k,[],()=>{const o={},M={};for(const r of rows())(o[r.d]=o[r.d]||[]).push(r);for(const d in o)M[d]=make(o[d]);return M});
@@ -11818,7 +11856,7 @@ const OAN={
  fin(R){const X=fcCtx(),{c,t,p,oc}=X;if(!t.gs)return null;const same=X.same,f=g=>ds=>{const x=oaFin(ds);return x&&x.gs?g(x):null},parts=(q)=>ds=>{const x=oaFin(ds);return x?x.B.map(([k,n,s])=>[Math.max(0,s[q]),FCC(k),n]):[]},sh=k=>`${fcPc(t[k],t.gs)} of gross`;
   const row=(k,l,q,good,o)=>Math.abs(t[q])<.5?null:oaM(k,l,'cur',good,f(x=>x[q]),Object.assign({a:1,v:fnRs(t[q]),sub:q=='gs'?'':sh(q),ch:same?q=='gs'?kmChg(t.gs,p.gs,'cur',1):kmChg(t[q]/t.gs*100,p[q]/p.gs*100,'pct',good):'',cs:q=='gs'?'':'of gross, '},o));
   return{P:{a:c.ds,b:same?c.pv:[]},lb:same?`the same dates last month, ${fcRg(c.pv)}`:'',G:[{k:'fin',n:'Money',m:[row('kept','You keep','kept',1,{p:parts('kept')}),oaM('kp','Kept % of gross','pct',1,f(x=>oaR(x.kept,x.gs,100)),{v:fcPc(t.kept,t.gs),ch:same?kmChg(t.kept/t.gs*100,p.kept/p.gs*100,'pct',1):''}),oc.L.length?oaM('pro','After running costs','cur',1,f(x=>x.kept-x.oc),{a:1,v:fnRs(t.kept-oc.t),sub:`${fcPc(t.kept-oc.t,t.gs)} of gross`}):null,row('gs','Gross sales','gs',1,{p:parts('gs')}),row('dg','Discounts','dg',-1),row('fee','Platform fees','fee',-1),row('ads','Ads','ads',-1),row('gst','GST','gst',-1,{ch:''}),row('oth','Complaints and other','oth',-1)].filter(Boolean)}],note:[fcNote(X)],tab:'mon',sec:'Finance'}},
- sal(R,P,c){const m=chn(),sp=(k,l,col,fn,o)=>oaM(k,l,'cur',1,fn,Object.assign({a:1,col,p:ds=>[[fn(ds)||0,col,l]]},o)),S=ds=>oaSal(ds),cov=m=='del'||!D.pp||!P.b.length||P.b[0]>=D.pp.dates[0],any=ds=>{const x=S(ds);return x.v==null&&!x.cat?null:(x.v||0)+x.cat},del=ds=>{const v=Object.entries(S(ds).by).filter(x=>x[0]!='dine').map(x=>x[1]);return v.length?sm(v):null},C=ds=>S(ds).cat,ds0=c.ds,hasC=oaCOn(),
+ sal(R,P,c){if(catOn())return catX(R,P,c);const m=chn(),sp=(k,l,col,fn,o)=>oaM(k,l,'cur',1,fn,Object.assign({a:1,col,p:ds=>[[fn(ds)||0,col,l]]},o)),S=ds=>oaSal(ds),cov=m=='del'||!D.pp||!P.b.length||P.b[0]>=D.pp.dates[0],any=ds=>{const x=S(ds);return x.v==null&&!x.cat?null:(x.v||0)+x.cat},del=ds=>{const v=Object.entries(S(ds).by).filter(x=>x[0]!='dine').map(x=>x[1]);return v.length?sm(v):null},C=ds=>S(ds).cat,ds0=c.ds,hasC=oaCOn(),
    parts=m=='all'?ds=>[[del(ds)||0,'var(--ovdel)','Delivery'],[S(ds).by.dine||0,'var(--dine)','Dine-in'],[C(ds),'var(--ovcat)','Catering']]:m=='del'?ds=>Object.entries(S(ds).by).map(([p,v])=>[v,COL[p],NM[p]]):ds=>[...Object.entries(S(ds).ch||{}).sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>[v,dAggCol(k),k]),[C(ds),'var(--ovcat)','Catering']];
   const L=[oaM('all',m=='all'?'All sales':m=='del'?'Delivery sales':dvNm()+' sales','cur',1,any,{a:1,p:parts,cf:ds=>S(ds).v,nc:!cov})];
   if(m=='all'){L.push(sp('del','Delivery','var(--ovdel)',del));if(D.pp)L.push(sp('dine','Dine-in','var(--dine)',ds=>S(ds).by.dine??null,{nc:!cov}))}
@@ -11879,7 +11917,7 @@ function oaAt(a,b,f){const K=['from','to','range','g','pvm'],o=K.map(k=>V[k]),w=
 let OAPG=null;// the old page of the tab, before oaBuild
 function oaCardAt(key,t,a,b){try{const h=oaAt(a,b,()=>{const o=OAPG();return o&&o.b});if(!h)return'';const e=document.createElement('template');e.innerHTML=h;const x=oaGroup(key,oaCards(e.content)).find(q=>q.t==t);return x?x.h:''}catch(e){console.error(e);return''}}
 // the days a bar is compared with: the same ones oaLine names
-function oaVs(x,T,i,f,u,B){if(f)return{L:T.slice(0,i).map(z=>z.ds),pd:f.k=='week',wh:f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}s${f.m?' in '+ovMoN(f.m):''}`};
+function oaVs(x,T,i,f,u,B){if(!f&&u=='d'&&catOn())return{L:[],wh:''};if(f)return{L:T.slice(0,i).map(z=>z.ds),pd:f.k=='week',wh:f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}s${f.m?' in '+ovMoN(f.m):''}`};
   if(u=='d'){const L=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>[y]);return{L,wh:`the ${L.length} ${WDL[wdx(x.a)]}${L.length==1?'':'s'} before`}}
   const q=(u=='w'?x.ds.map(y=>addD(y,-7)):x.ds.map(y=>ovPM(y.slice(0,7))+y.slice(7))).filter(y=>B.includes(y));return{L:q.length?[q]:[],wh:q.length?dsLbl(q[0],q.at(-1)):''}}
 // the table under the bars: parts with their share, then the other numbers. s = {ds, a: days compared, L: lists of earlier days, pd: per day, wh}
@@ -11987,7 +12025,7 @@ function oaChart(X,m,m2){const B=t3base(),L=B.at(-1),ph=isPhone(),N=ph?7:14,u=m.
   if(f){T=ovItems(f);if(!T.length||d&&!T.some(x=>x.a<=d&&d<=x.b)){f=V.oaf=null;d=V.oad=null}}
   const one=x=>({a:x,b:x,ds:[x]});if(!f){if(u=='d'){const e=d||R.at(-1)||L,z=udOn()&&R.length>=N&&!d?R:null,i=z?B.indexOf(R.at(-1)):Math.min(B.length-1,Math.max(B.indexOf(e),0)+(d?3:0)),n=z?Math.min(z.length,31):N;T=B.slice(Math.max(0,(i<0?B.length-1:i)-n+1),(i<0?B.length-1:i)+1).map(one)}
     else if(u=='w')T=weeksIn(B).slice(ph?-7:-14).map(w=>({a:w.dates[0],b:w.dates.at(-1),ds:w.dates}));else T=[...new Set(B.map(x=>x.slice(0,7)))].slice(ph?-7:-14).map(k=>{const ds=B.filter(x=>x.startsWith(k));return{a:ds[0],b:ds.at(-1),ds}})}
-  const vs=T.map(x=>m.fn(x.ds)),wk=f&&f.k=='week',dl=u=='d'&&!wk,RS=new Set(R),us=dl&&(m.a||m.bar)?T.map(x=>{const h=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>(m.cf||m.fn)([y])).filter(y=>y>0);return h.length?sm(h)/h.length:null}):T.map(()=>null);
+  const vs=T.map(x=>m.fn(x.ds)),wk=f&&f.k=='week',dl=u=='d'&&!wk,RS=new Set(R),us=dl&&!m.nu&&(m.a||m.bar)?T.map(x=>{const h=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>(m.cf||m.fn)([y])).filter(y=>y>0);return h.length?sm(h)/h.length:null}):T.map(()=>null);
   const ok=[...vs,...us].filter(x=>x!=null&&!isNaN(x)),lim=m.lim?m.lim():null,bar=!!(m.a||m.bar),fv=v=>m.bar&&v!=null?money(Math.round(v)):oaF(v,m.ty);let lo=0,hi=Math.max(...ok,0);if(!bar&&ok.length){const q=lim!=null?[...ok,lim]:ok,a=Math.min(...q),b=Math.max(...q),pd=(b-a)*.18||Math.abs(b)*.05||1;lo=Math.max(0,a-pd);hi=b+pd}const y=v=>hi>lo?100*(v-lo)/(hi-lo):0;
   const P=T.map((x,j)=>vs[j]==null?[]:(m.p?m.p(x.ds):[[vs[j],m.col||'var(--cmb2)',m.l]]).filter(z=>z[0]>0)),few=T.length<=(ph?7:m.bar?14:9),onX=x=>d?x.a<=d&&d<=x.b:u=='d'?RS.has(x.a)||f:x.ds.some(z=>RS.has(z)),nm=x=>dl?t3long(x.a):u=='m'?ovMon(x.a)+' '+x.a.slice(0,4)+(x.ds.length<dim(x.a.slice(0,7))?', '+dsLbl(x.a,x.b):''):dsLbl(x.a,x.b),yr=T.length&&T[0].a.slice(0,4)!=T.at(-1).a.slice(0,4),mn=x=>ovMon(x.a).slice(0,3);
   const C=T.map((x,j)=>({x,j,on:!!onX(x),pk:!!d&&onX(x)})),lbl=C.map(c=>few||c.pk||!d&&c.j==T.length-1);
@@ -12008,6 +12046,7 @@ ${ok.length?`<div class="ovstr${f||T.length>16?' ovflt':''}"><div class="ovin" s
 ${oaLine(m,T,vs,i,f,u,B,nm)}<div class="ovlg">${leg.length>1||leg.length&&leg[0][0]!=m.l?leg.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join(''):''}${us.some(Boolean)?`<span><u></u>Usual for that weekday${m.cf&&oaCOn()?', without catering':''}</span>`:''}${m2?`<span>Under each bar: ${esc(m2.l.toLowerCase().replace(/^(swiggy|zomato)/,q=>q[0].toUpperCase()+q.slice(1)))}</span>`:''}${m.mo?'<span>Google gives these by the month only</span>':''}${lim!=null&&!bar?`<span><u class="oalu"></u>Limit ${oaF(lim,m.ty)}</span>`:''}${!f&&!d&&u=='d'&&T.some(x=>!RS.has(x.a))&&T.some(x=>RS.has(x.a))?`<span>Darker days are the ones counted ${OAWD.includes(X.key)&&!ph&&(V.oat||{})[X.key]?'in the table':'on the left'}</span>`:''}</div></div>`}
 // the tapped bar against earlier ones like it
 function oaLine(m,T,vs,i,f,u,B,nm){const F=m.cf||m.fn;if(i<0||vs[i]==null)return`<p class="ovhint">${u=='d'?'Tap a day or a date to see only past ones like it, or a week to see that week of every month. Tap a bar to compare it.':'Tap a bar to compare it with the one before.'}</p>`;
+  if(m.nu&&!f&&u=='d')return`<p class="ovsm" role="status">${catLine(T[i])} ${oaOnly(T[i],u,f)}</p>`;
   const x=T[i],av=L=>L.length?sm(L)/L.length:null,pd=m.a&&f&&f.k=='week',one=z=>{const v=F(z.ds);return v==null?null:pd?v/z.ds.length:v};let cur=one(x),old=null,wh='';
   if(f){const L=T.slice(0,i).map(one).filter(v=>v!=null);old=av(L);wh=f.k=='week'?`week ${f.v} in earlier months`:f.k=='date'?`the ${ovNth(f.v)} in earlier months`:`${L.length} earlier ${f.k=='wd'?`week ${f.v} `:''}${WDL[wdx(x.a)]}${L.length==1?'':'s'}${f.m?' in '+ovMoN(f.m):''}`}
   else if(u=='d'){const L=B.filter(y=>y<x.a&&wdx(y)==wdx(x.a)).slice(-4).map(y=>F([y])).filter(v=>v!=null);old=av(L);wh=`the ${L.length} ${WDL[wdx(x.a)]}${L.length==1?'':'s'} before`}
@@ -12025,7 +12064,7 @@ function oaNeeds(X,todoX){const al=atAll([{n:X.sec,tab:X.tab,I:X.I}]);if(X.key==
 <p class="ovft"><span>Checks for ${hmRng()}${shut?`, ${shut} handled`:''}</span>${o.log.length?`<button type="button" onclick="V.atlog=!V.atlog;ovDraw()">${V.atlog?'Hide history':'History'}</button>`:''}</p></section>`}
 // ---------- the big number and the rows ----------
 const oaCh=c=>{const t=String(c||'').replace(/<[^>]+>/g,'').replace(/[↗↘]/g,'').trim();return!t||t=='±0'||/^[+−-]?0(\.[0-4])?%$/.test(t)?t?'<span class="ovm">no change</span>':'':`<span class="${/kmg/.test(c)?'t3up':/kmb/.test(c)?'t3dn':'ovm'}">${t.replace(/(\d+\.\d)%/,(q,n)=>Math.round(n)+'%').replace(' pp',' points')}</span>`};
-function oaHero(X,m){const b=X.P.b,a=X.P.a,c=oaCh(m.ch),part=a.length&&(a[0]!=X.ds[0]||a.length!=X.ds.length);return`<div class="oahr"><h2>${esc(m.l)}</h2><p class="ovbig t3num">${m.v}</p><p class="ovsub">${c?`${part?dsLbl(a[0],a.at(-1))+': ':''}${c} ${m.cs||''}against ${X.lb||(b&&b.length?dsLbl(b[0],b.at(-1)):'before')}`:m.ch===''&&(!b||!b.length)?'No earlier dates to compare with':''}</p>${m.sub?`<p class="ovnt">${m.sub}</p>`:''}<p class="ovnt">${X.ds.length?dsLbl(X.ds[0],X.ds.at(-1)):''}${X.note&&X.note.length?'. '+X.note.join(' '):''}</p></div>`}
+function oaHero(X,m){const b=X.P.b,a=X.P.a,c=oaCh(m.ch),part=a.length&&(a[0]!=X.ds[0]||a.length!=X.ds.length);return`<div class="oahr"><h2>${esc(m.l)}</h2><p class="ovbig t3num">${m.v}</p><p class="ovsub">${c?`${part?dsLbl(a[0],a.at(-1))+': ':''}${c} ${m.cs||''}against ${X.lb||(b&&b.length?dsLbl(b[0],b.at(-1)):'before')}`:m.ch===''&&(!b||!b.length)&&!(X.s&&catOn())?'No earlier dates to compare with':''}</p>${m.sub?`<p class="ovnt">${m.sub}</p>`:''}<p class="ovnt">${X.ds.length?dsLbl(X.ds[0],X.ds.at(-1)):''}${X.note&&X.note.length?'. '+X.note.join(' '):''}</p></div>`}
 function oaRows(X,g,m){const k=X.key;return`${X.G.length>1?`<div class="ovsg oagp" role="group" aria-label="Kind of number">${X.G.map(x=>`<button type="button" data-fk="g${x.k}" aria-pressed="${x==g}" onclick="V.oam=Object.assign({},V.oam,{${k}:''});oaPut('oag','${x.k}')">${x.n}</button>`).join('')}</div>`:''}
 <div class="ovcs oacs" role="group" aria-label="${esc(g.n)}">${g.m.map(x=>{const c=oaCh(x.ch),s=c||x.sub||'';return x.fn?`<button type="button" data-fk="m${esc(x.k)}" aria-pressed="${x==m}" ${x.tip?`title="${esc(x.tip)}"`:''} onclick="oaPick('${esc(x.k)}')"><i style="background:${x.col||'transparent'}"></i><span><b>${esc(x.l)}</b>${s?`<small>${s}</small>`:''}</span><strong class="t3num">${x.v}</strong></button>`:`<div class="oast"><i></i><span><b>${esc(x.l)}</b>${s?`<small>${x.sub||s}</small>`:''}</span><strong class="t3num">${x.v}</strong></div>`}).join('')}</div>`}
 // ---------- the page: read the old one, lay it out again ----------
@@ -12243,7 +12282,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261230-1034-1f29d89';
+window.APPV='20261231-0852-baa8481';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
