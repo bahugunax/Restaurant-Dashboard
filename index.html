@@ -8936,7 +8936,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?33d75ff3"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?1d6aac61"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -10976,7 +10976,7 @@ function fnCover(m){const a=fpA(m),b=[fpB(m),cday()].sort()[0],M=fnMatch(),out=[
  const plat=[];for(const ty of['swiggy','zomato','district','dineout','eazydiner','ownly']){const dl=ty=='swiggy'||ty=='zomato',F=fnF().filter(f=>f.ty==ty&&f.from<=b&&f.to>=a),of={};for(const f of F)for(const r of f.res.split(' ')){const pk=M.pool[ty+'|'+r],k=dl?(fnOutlet(ty,r)||{}).co:pk&&pk.split('|')[1];if(k)(of[k]=of[k]||[]).push(f)}
   const S={};for(const x of B){if(dl||ty=='ownly'?x.ch!=ty:!FNTAG[ty].test(x.pay)||x.ch=='swiggy'||x.ch=='zomato'||x.ch=='ownly')continue;const k=dl?x.co:x.pos;if(!k)continue;const o=S[k]=S[k]||{l:dl?outletMap()[k]||k:fnOutletPos(k),all:new Set(),miss:new Set()};o.all.add(x.d);if(!(of[k]||[]).some(f=>x.d>=f.from&&x.d<=f.to))o.miss.add(x.d)}
   const L=Object.values(S),bad=L.filter(o=>o.miss.size);if(!L.length&&!F.length)continue;const none=bad.filter(o=>o.miss.size==o.all.size),some=bad.filter(o=>o.miss.size<o.all.size),nm=X=>X.slice(0,3).map(o=>o.l).join(', ')+(X.length>3?` and ${X.length-3} more`:'');
-  plat.push({ty,l:FNPF[ty],dd:fcDays(a,b).map(d=>{const n=L.filter(o=>o.all.has(d)).length,m=L.filter(o=>o.miss.has(d)).length;return[!n?'no':!m?'ok':m==n?'bd':'wn',`${dm(d)}: ${!n?'no sales':!m?'covered':m==n?'no file':`${n3(m)} of ${n3(n)} outlets missing`}`]}),s:!bad.length?'ok':none.length==L.length?'none':'part',t:!bad.length?'Complete':none.length==L.length?(L.length>1?`No file for any of ${L.length} outlets`:'No file loaded'):[none.length?`No file for ${nm(none)}`:'',...some.slice(0,3).map(o=>`${o.l}: ${fnRuns([...o.miss].sort())}`),some.length>3?`and ${some.length-3} more outlets`:''].filter(Boolean).join('. ')})}
+  plat.push({ty,l:FNPF[ty],dd:fcDays(a,b).map(d=>{const n=L.filter(o=>o.all.has(d)).length,W=L.filter(o=>o.miss.has(d)).map(o=>o.l).sort(),m=W.length;/* the box names its outlets (owner, 31 Dec 2026) */return[!n?'no':!m?'ok':m==n?'bd':'wn',`${dm(d)}: ${!n?'no sales':!m?'covered':m==n?'no file':`${n3(m)} of ${n3(n)} outlets missing`}${m?':\n'+W.join('\n'):''}`]}),s:!bad.length?'ok':none.length==L.length?'none':'part',t:!bad.length?'Complete':none.length==L.length?(L.length>1?`No file for any of ${L.length} outlets`:'No file loaded'):[none.length?`No file for ${nm(none)}`:'',...some.slice(0,3).map(o=>`${o.l}: ${fnRuns([...o.miss].sort())}`),some.length>3?`and ${some.length-3} more outlets`:''].filter(Boolean).join('. ')})}
  {const F=fnF().filter(f=>f.ty=='razorpay'&&f.from<=b&&f.to>=a),X=FN.Bank.filter(x=>x.src=='razorpay'&&x.d>=a&&x.d<=b),u=X.filter(x=>!M.bank.has(x.k));if(F.length||X.length)plat.push({ty:'razorpay',l:FNFT.razorpay,s:!F.length?'none':u.length?'part':'ok',t:!F.length?'No file loaded':u.length?`No payments for the money received on ${fnRuns(u.map(x=>x.d).sort())}`:'Complete'})}
  return plat.concat(out)}
 const fnRuns=L=>{const R=[];for(const d of L){const r=R.at(-1);if(r&&addD(r[1],1)==d)r[1]=d;else R.push([d,d])}return R.slice(0,3).map(([x,y])=>x==y?dm(x):`${dm(x)} to ${dm(y)}`).join(', ')+(R.length>3?` and ${R.length-3} more`:'')};
@@ -12302,7 +12302,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261231-1016-0e1661e';
+window.APPV='20261231-1041-b871b2f';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
