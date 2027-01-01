@@ -3798,7 +3798,7 @@ const di=ch.indexOf('dine'),DB=di>=0&&chn()!='del'?Object.fromEntries(R.map(r=>[
 return`<section class="t3p"><h2>Brands</h2><p class="t3sub">Click a brand to see only its outlets on this page.</p><div class="t3br">${R.map(r=>`<button class="t3bw${bOn(r.b)?' on':''}" onclick="brPick(event,'${r.b}',1)" aria-pressed="${bOn(r.b)}"><span class="t3bn">${esc(BRS[r.b]||r.b)}</span><span class="t3bb"><span style="width:${(100*(r.v||0)/mx).toFixed(1)}%">${bseg(r).map(([v,c])=>v?`<i style="flex:${v};background:${c}"></i>`:'').join('')}</span></span><span class="t3num">${t3m(r.v)}</span><span class="t3num ${t3cls(r.g)}">${t3sg(r.g)}</span></button>`).join('')}</div></section>`}
 
 function tdy(){if(!FID.s)return'<div class="t3"><p class="t3empty">Net Sales is not mapped yet. Open Settings to map it.</p></div>';const d=t3day();if(!d)return'<div class="t3"><p class="t3empty">No days loaded yet.</p></div>';const b=t3base(),i=b.indexOf(d),B=t3brief(d),bs=[...new Set(Object.keys(outletMap()).map(k=>k.split('|')[0]))];
-return`<div class="t3"><header class="t3hd"><div class="t3nav"><button class="t3ar" ${i>0?'':'disabled'} onclick="V.tday='${b[i-1]}';render()" aria-label="Previous day">‹</button><h1>${t3long(d)}</h1><button class="t3ar" ${i<b.length-1?'':'disabled'} onclick="V.tday='${b[i+1]}';render()" aria-label="Next day">›</button>${d!=b.at(-1)?`<button class="t3lnk" onclick="V.tday=null;render()">Back to latest</button>`:''}<button class="t3lnk" onclick="go3('rep')">Weekly report</button></div>
+return`<div class="t3"><header class="t3hd"><div class="t3nav"><button class="t3ar" ${i>0?'':'disabled'} onclick="V.tday='${b[i-1]}';render()" aria-label="Previous day">‹</button><h1>${t3long(d)}</h1><button class="t3ar" ${i<b.length-1?'':'disabled'} onclick="V.tday='${b[i+1]}';render()" aria-label="Next day">›</button>${d!=b.at(-1)?`<button class="t3lnk" onclick="V.tday=null;render()">Back to latest</button>`:''}<button class="t3lnk" onclick="go3('rep')">Reports</button></div>
 <div class="t3chips" role="group" aria-label="Brand">${['all',...bs].map(x=>`<button class="${bOn(x)?'on':''}" aria-pressed="${bOn(x)}" onclick="brPick(event,'${x}')">${x=='all'?'All brands':esc(BRS[x]||x)}</button>`).join('')}</div></header>
 <p class="t3brief">${B.s}</p>${B.s2?`<p class="t3why">${B.s2}</p>`:''}
 ${t3strip(d)}
@@ -3823,7 +3823,7 @@ const K=[...DAGK.filter(a=>tot[a]),...Object.keys(tot).filter(a=>!DAGK.includes(
 function dAggScale(A,d,total){const g=A.G[d]||{},s=sm(A.K.map(k=>g[k]||0))||0;return A.K.map(k=>total!=null&&s?(g[k]||0)/s*total:(g[k]||0))}
 
 // ===== v3 · shell: navigation, routing, saved views, search, data health, report =====
-const T3NAV=[['tdy','Today'],['sal','Sales'],['mon','Money'],['kit','Kitchen'],['cus','Customers'],['men','Menu'],['out','Outlets'],['bk','Bookings'],['cu','Explore'],['rep','Weekly report'],['chk','Settings']];
+const T3NAV=[['tdy','Today'],['sal','Sales'],['mon','Money'],['kit','Kitchen'],['cus','Customers'],['men','Menu'],['out','Outlets'],['bk','Bookings'],['cu','Explore'],['rep','Reports'],['chk','Settings']];
 const T3GRP=[['Daily',['tdy','sal']],['Business',['mon','kit','cus','men','out','bk']],['Tools',['cu','rep','chk']]];
 const SALV={ov:1,ins:1,cmp:1,fun:1,dine:1};
 const navKey=t=>SALV[t]?'sal':t;
@@ -4251,24 +4251,8 @@ function outPage(){if(!FID.s)return'<div class="c empty">Net Sales is not mapped
 const c=perDs(),v=V.outv||'ov',nav=t3subnav('V.outv',[['ov','Overview'],['score','Scorecard and kitchens'],['costs','Outlet Level P&L']],v);
 return pageHd('Outlets','How each outlet is doing, side by side.',nav)+(v=='ov'?outOv(c):v=='costs'?out():`<p class="mut">${per(c)}</p>`+scoreSec2(c)+kitchensSec(c))}
 
-// ===== v3 · Weekly report (feature 20) =====
-function repWeeks(){const b=baseD('c');return weeksIn(b).reverse()}
-function repPage(){if(!FID.s)return'<div class="c empty">Net Sales is not mapped yet.</div>';const W=repWeeks();if(!W.length)return'<div class="c empty">No weeks loaded yet.</div>';
-const full=W.filter(w=>w.dates.length==7),wi=V.rw&&W.find(w=>w.w==V.rw)?V.rw:(full[0]||W[0]).w,wk=W.find(w=>w.w==wi),prev=W.find(w=>w.w==addD(wi,-7)),ds=wk.dates,pv=prev?prev.dates.filter(d=>ds.some(x=>wdx(x)==wdx(d))):[],bs=[...new Set(Object.keys(outletMap()).map(brandOf))],br=V.rb||'all';
-const keepB=V.brand,keepO=V.outlet,keepP=V.pf;V.brand=br;V.outlet='all';V.pf='all';let h='';
-try{const ch=t3ch(),c={ds,pv,P:[]},rows=ch.map(p=>{const v=T(p,FID.s,ds),v0=pv.length?T(p,FID.s,pv):null,n=FID.o?T(p,FID.o,ds):null;return{p,v,g:chg(v,v0),n,a:v&&n?v/n:null}}),tv=sm(rows.map(r=>r.v)),pv0=ch.map(p=>pv.length?T(p,FID.s,pv):null),tvc=sm(rows.map((r,i)=>pv0[i]!=null?r.v:null)),tv0=sm(pv0),skip=ch.filter((p,i)=>pv0[i]==null&&rows[i].v!=null),
-days=ds.map(d=>[d,sm(ch.map(p=>T(p,FID.s,[d])))||0]).sort((a,b)=>b[1]-a[1]),O=scoreRows(c),M=mtot(mrows(ds,PS.filter(p=>D[p]))),best=O[0],worst=[...O].filter(o=>o.g!=null).sort((a,b)=>a.g-b.g)[0];
-let items=[];if(D.pp){ppAnn();const m={};for(const r of D.pp.rows)if(r.st=='success'&&ds.includes(r.d)&&(br=='all'||r.br==br)){const x=m[r.item]=m[r.item]||{q:0,s:0};x.q+=r.qty;x.s+=r.sub}items=Object.entries(m).sort((a,b)=>b[1].s-a[1].s).slice(0,10)}
-const K=krows(ds),lost=sm(K.map(r=>r.lost+r.est))||0,title=(br=='all'?rname():BRL[br]||br),g=chg(tvc,tv0),ptl=skip.length&&tv0!=null?` on ${ch.filter(p=>!skip.includes(p)).map(p=>NM[p]).join(' and ')} (${skip.map(p=>NM[p]).join(' and ')} has no data for that week)`:'';
-h=`<article class="t3rep"><header><p class="t3mut">Weekly report</p><h1>${esc(title)}</h1><p class="t3rd">${t3long(ds[0])} to ${t3long(ds.at(-1))}${ds.length<7?`, ${ds.length} days so far`:''}</p></header>
-<p class="t3brief t3brief-s">Sales were <span class="t3n">${money(tv)}</span>${g!=null?`, <span class="${tone(g,1)}">${Math.abs(g).toFixed(0)}% ${g>=0?'up on':'down on'}</span> the week before${ptl}`:''}. ${days[0]?`${WDL[wdx(days[0][0])]} was the best day at ${money(days[0][1])}.`:''}${best?` ${esc(best.l)} sold the most.`:''}${worst&&worst.g<-10?` ${esc(worst.l)} fell ${Math.abs(worst.g).toFixed(0)}%.`:''}</p>
-<section><h2>Channels</h2><div class="t3scroll"><table class="t3tb"><thead><tr><th scope="col">Channel</th><th scope="col">Sales</th><th scope="col">Change</th><th scope="col">Orders</th><th scope="col">Avg order</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row"><span class="t3chn"><i style="background:${COL[r.p]}"></i>${NM[r.p]}</span></th><td class="t3num">${money(r.v)}</td><td class="t3num ${tone(r.g,1)}">${sgn(r.g)}</td><td class="t3num">${n3(r.n)}</td><td class="t3num">${money(r.a)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td class="t3num">${money(tv)}</td><td class="t3num ${tone(g,1)}">${sgn(g)}</td><td></td><td></td></tr></tfoot></table></div></section>
-<section><h2>Outlets</h2><div class="t3scroll"><table class="t3tb"><thead><tr><th scope="col">Outlet</th><th scope="col">Sales</th><th scope="col">Change</th><th scope="col">Marketing %</th><th scope="col">Prep time</th><th scope="col">Rating</th><th scope="col">Complaints per 100</th></tr></thead><tbody>${O.map(o=>`<tr><th scope="row">${esc(o.l)}</th><td class="t3num">${money(o.s)}</td><td class="t3num ${tone(o.g,1)}">${sgn(o.g)}</td>${lcell(o.mk,pctf(o.mk),limv('mk'),limv('mk')+7)}${lcell(o.prep,o.prep==null?'—':o.prep.toFixed(1)+' min',limv('prep'),limv('prep')*1.33)}${lcell(o.rt,o.rt==null?'—':o.rt.toFixed(2),limv('rt'),limv('rt')-.2,1)}${lcell(o.cmp,o.cmp==null?'—':o.cmp.toFixed(2),limv('cmp'),limv('cmp')*1.8)}</tr>`).join('')}</tbody></table></div></section>
-<section class="t3rep2"><div><h2>Money, delivery</h2><div class="t3scroll"><table class="t3tb"><tbody>${[['Gross sales',M.gs],['Discount',M.dg],['Commission',M.comm],['Ads',M.ads],['GST',M.gst]].map(([l,v])=>`<tr><th scope="row">${l}</th><td class="t3num">${money(v)}</td><td class="t3num t3mut">${pctf(pc3(v,M.gs))}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">You keep</th><td class="t3num">${money(M.kept)}</td><td class="t3num">${pctf(pc3(M.kept,M.gs))}</td></tr></tfoot></table></div>${lost?`<p class="t3sub">About ${money(lost)} of sales lost to cancellations, rejections and downtime.</p>`:''}</div>
-<div><h2>Top items</h2>${items.length?`<ol class="t3pr">${items.map(([n,x])=>`<li><span>${esc(n)}</span><span class="t3num">${n3(x.q)} sold, ${money(x.s)}</span></li>`).join('')}</ol>`:'<p class="t3empty">Load Petpooja to list items.</p>'}</div></section>
-<footer class="t3mut">Made ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} from the Swiggy, Zomato${D.pp?' and Petpooja':''} sheets.</footer></article>`}finally{V.brand=keepB;V.outlet=keepO;V.pf=keepP}
-const ctl=`<div class="t3repc no-print"><div class="t3chips" role="group" aria-label="Brand">${['all',...bs].map(x=>`<button class="${br==x?'on':''}" aria-pressed="${br==x}" onclick="V.rb='${x}';render()">${x=='all'?'All brands':esc(BRS[x]||x)}</button>`).join('')}</div><label class="t3inl">Week <select onchange="V.rw=this.value;render()">${W.map(w=>`<option value="${w.w}" ${w.w==wi?'selected':''}>${t3short(w.dates[0])} – ${t3short(w.dates.at(-1))}${w.dates.length<7?' (so far)':''}</option>`).join('')}</select></label><button class="t3btn" onclick="window.print()">Print or save as PDF</button></div>`;
-return`<div class="t3">${pageHd('Weekly report','One page per brand for the week, ready to print or save as PDF.')}${ctl}${h}</div>`}
+// ===== v3 · Reports: the page is written by rep2.js, which loads after the first drawing =====
+function repPage(){return`<div class="t3">${pageHd('Reports')}<p class="t3empty" role="status">Preparing the report…</p></div>`}
 
 // ===== v3 · Petpooja dates: every format in the sheet, read per row =====
 const PPFMT={};// format name → {n, ex}
@@ -4995,7 +4979,7 @@ cnt.textContent=qq||S.f?`${hit.length} of ${rows.length} match`:S.all?`All ${row
 more.hidden=!!(qq||S.f);more.textContent=S.all?'Show top 10':`Show all ${rows.length}`;more.setAttribute('aria-expanded',S.all?'true':'false')};
 if(q)q.oninput=()=>{S.q=q.value;apply()};if(sel)sel.onchange=()=>{S.f=sel.value;apply()};more.onclick=()=>{S.all=S.all?0:1;apply();if(!S.all)bar.scrollIntoView({block:'nearest',behavior:'smooth'})};apply()}
 // plain lists and row lists: a run of 11+ alike rows (same tag and class) inside any container
-for(const u of mn.querySelectorAll('ul,ol,div,section')){if(u.closest('.ovg,.t3stk,.tp,#t3tip,nav,.lsk,svg,table,.t3strip,.kp,.t3chips,.t3subn,.cvidx,.lyt,.t3rail,.t3dks,.lg,.t3lg,.chs,.cvh')||u.matches('.t3strip,.kp,.t3chips,.t3subn,.cvidx,.lg,.t3lg,.t3rail,.g,.g2,.g3,.t3dks,.t3limg,.cvw,.ixl2,.igfeed,.msfp,.mssl,.polist,.igtg,.iglb ol,.lmrows,.lmun,.fcmb,.lmpos,.lmcats,.ovli'))continue;
+for(const u of mn.querySelectorAll('ul,ol,div,section')){if(u.closest('.rpa,.ovg,.t3stk,.tp,#t3tip,nav,.lsk,svg,table,.t3strip,.kp,.t3chips,.t3subn,.cvidx,.lyt,.t3rail,.t3dks,.lg,.t3lg,.chs,.cvh')||u.matches('.t3strip,.kp,.t3chips,.t3subn,.cvidx,.lg,.t3lg,.t3rail,.g,.g2,.g3,.t3dks,.t3limg,.cvw,.ixl2,.igfeed,.msfp,.mssl,.polist,.igtg,.iglb ol,.lmrows,.lmun,.fcmb,.lmpos,.lmcats,.ovli'))continue;
 const ch=[...u.children];if(ch.length<=LTOP)continue;const sig=x=>x.tagName+'.'+x.className;let a=0;
 while(a<ch.length){let b=a;while(b+1<ch.length&&sig(ch[b+1])==sig(ch[a]))b++;const run=ch.slice(a,b+1);a=b+1;
 if(run.length<=LTOP||!(run[0].tagName=='LI'||run[0].className)||run[0].matches('.cvw,.lsm,.lsk,button,input,option,i,span.mut')||!run.every(x=>x.textContent.trim()))continue;
@@ -5121,7 +5105,7 @@ function csClose(){const p=$('#csp');if(p)p.hidden=true;if(CS.btn){CS.btn.setAtt
 (function(){if(typeof MutationObserver=='undefined'||!document.body)return;let t=0;const run=()=>{t=0;try{csAll();if(CS.reopen){const l=CS.reopen;CS.reopen=null;const b=[...document.querySelectorAll('.csb')].find(x=>x._sel&&x._sel.getAttribute('aria-label')==l&&x.offsetParent);if(b)csOpen(b)}}catch(e){console.error(e)}};new MutationObserver(()=>{if(!t)t=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
 
 // ===== v4 · bento look: top header with pill tabs, greeting strip, chart polish =====
-const BHL={tdy:'Overview',sal:'Sales & Channels',mon:'Money & Margins',kit:'Customer',cus:'Customers',men:'Menu & POS',out:'Outlets',bk:'Bookings',cu:'Explore',rep:'Weekly Report',chk:'Settings'};
+const BHL={tdy:'Overview',sal:'Sales & Channels',mon:'Money & Margins',kit:'Customer',cus:'Customers',men:'Menu & POS',out:'Outlets',bk:'Bookings',cu:'Explore',rep:'Reports',chk:'Settings'};
 const BIC={
 srch:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
 sync:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 21v-5h-5"/>',
@@ -5141,17 +5125,17 @@ function bSync(){if(SYNC.busy)return;if(!sheetId()){const d=$('#dd');if(d&&d.sho
 function bPop(id,btn){const cur=document.getElementById(id),open=cur&&!cur.hidden;document.querySelectorAll('.bpop').forEach(p=>p.hidden=true);document.querySelectorAll('.bhu [aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));if(!cur||open)return;cur.hidden=false;btn.setAttribute('aria-expanded','true');if(id=='bsetp')bSv()}
 function bSv(){const p=$('#bsetp');if(!p||p.hidden)return;const dk=bDark();p.innerHTML=`${D.pp?`<div class="bps"><h4>Data</h4><label class="bppw"><input type="checkbox" role="switch" ${V.ppmode?'checked':''} onchange="ppModeSet(this.checked);setTimeout(bSv,30)"><span><b>Petpooja mode</b><small>${V.ppmode?esc(ppModeTxt()):`Fill days missing from the Swiggy or Zomato sheet with Petpooja's orders (+${ppPack()}% packaging).`}</small></span></label></div>`:''}<div class="bps"><h4>Saved views</h4>${svPanel().replace('<details class="t3sv"','<details class="t3sv" open').replace(/ontoggle="[^"]*"/,'')}</div>
 <div class="bps"><h4>Share</h4><button type="button" onclick="bPop('');wsOpen()"><b>WhatsApp summary</b><small>Today's numbers as text, ready to paste</small></button><button type="button" onclick="bPop('');setTimeout(()=>window.print(),50)"><b>Snapshot as PDF</b><small>Print this page or save it as a PDF</small></button></div>
-<div class="bps"><h4>Weekly report</h4><div class="bwr" role="group" aria-label="Weekly report for">${[['del','Delivery'],['dine','Dine-in'],['all','Combined']].map(([k,l])=>`<button type="button" onclick="repGo('${k}')"${k=='dine'&&!D.pp?' disabled':''}>${bic(k,16)}<span>${l}</span></button>`).join('')}</div></div>
+<div class="bps"><h4>Reports</h4><div class="bwr" role="group" aria-label="Reports">${[['w','Weekly'],['m','Monthly'],['q','Quarterly']].map(([k,l])=>`<button type="button" onclick="repGoP('${k}')"><span>${l}</span></button>`).join('')}</div></div>
 <div class="bps"><h4>More</h4><button type="button" class="bpsm" onclick="bPop('');bTheme()"><b>${dk?'Light mode':'Dark mode'}</b><small>Switch the colours</small></button><button type="button" onclick="bPop('');go3('chk')"><b>Settings${(NB+DHN)?` <span class="bpbg">${NB+DHN}</span>`:''}</b><small>Data, matching, look and targets</small></button></div>${authMenu()}`}
 // header utilities (desktop); built once, refreshed on every render
 function bHead(){const sd=document.querySelector('aside.sd');if(!sd)return;let u=sd.querySelector('.bhu');
 if(!u){u=document.createElement('div');u.className='bhu';u.innerHTML=`<button type="button" class="bhi bhs" onclick="t3k()" title="Quick search (Ctrl K)" aria-label="Quick search">${bic('srch')}<span>Search</span><kbd>Ctrl K</kbd></button>
 <button type="button" class="bhi bsy" onclick="bSync()" title="Sync today's sheet" aria-label="Sync today's sheet">${bic('sync')}<span>Sync today's sheet</span></button>
 <button type="button" class="bhi bth" onclick="bTheme()"></button>
-<div class="bhw"><button type="button" class="bhi bset" onclick="bPop('bsetp',this)" aria-expanded="false" title="Saved views, sharing, weekly report and settings" aria-label="Menu: saved views, sharing, weekly report and settings">${bic('gear')}</button><div class="bpop bsetp" id="bsetp" hidden></div></div>`;
+<div class="bhw"><button type="button" class="bhi bset" onclick="bPop('bsetp',this)" aria-expanded="false" title="Saved views, sharing, reports and settings" aria-label="Menu: saved views, sharing, reports and settings">${bic('gear')}</button><div class="bpop bsetp" id="bsetp" hidden></div></div>`;
 sd.insertBefore(u,sd.querySelector('.sf'));document.addEventListener('pointerdown',e=>{if(!e.target.closest('.bhw'))bPop('')});document.addEventListener('keydown',e=>{if(e.key=='Escape')bPop('')})}
 const dk=bDark(),th=u.querySelector('.bth');th.innerHTML=bic(dk?'sun':'moon');th.title=dk?'Switch to light mode':'Switch to dark mode';th.setAttribute('aria-label',th.title);
-{const g=u.querySelector('.bset'),n=(typeof NB!='undefined'?NB:0)+(typeof DHN!='undefined'?DHN:0);let x=g.querySelector('.bg');if(n){if(!x){x=document.createElement('span');x.className='bg';g.appendChild(x)}x.textContent=n;g.title='Saved views, sharing, weekly report and settings · '+n+' to fix in Settings'}else if(x)x.remove()}const sy=u.querySelector('.bsy');sy.classList.toggle('busy',!!SYNC.busy);sy.disabled=!!SYNC.busy;sy.querySelector('span').textContent=SYNC.busy?'Syncing…':"Sync today's sheet";bSv()}
+{const g=u.querySelector('.bset'),n=(typeof NB!='undefined'?NB:0)+(typeof DHN!='undefined'?DHN:0);let x=g.querySelector('.bg');if(n){if(!x){x=document.createElement('span');x.className='bg';g.appendChild(x)}x.textContent=n;g.title='Saved views, sharing, reports and settings · '+n+' to fix in Settings'}else if(x)x.remove()}const sy=u.querySelector('.bsy');sy.classList.toggle('busy',!!SYNC.busy);sy.disabled=!!SYNC.busy;sy.querySelector('span').textContent=SYNC.busy?'Syncing…':"Sync today's sheet";bSv()}
 // greeting strip: what you are looking at, and how fresh it is
 function bScope(){const om=Object.keys(outletMap?outletMap():{}),all=[...new Set(om.map(k=>k.split('|')[0]))].map(b=>BRS[b]||b),and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a.at(-1);
 const b=V.brand=='all'?and(all):brLab(),o=V.outlet&&V.outlet!='all'?olLab():'';return[b,o].filter(Boolean).join(' · ')}
@@ -5240,7 +5224,7 @@ mtShow('<div class="mth"><b>Details on charts</b></div><p class="mthint">Tap a b
 const CHNM=[['del','Delivery'],['dine','Dine-in'],['cat','Catering'],['all','Overall']];
 const CHT={del:['tdy','sal','men','kit','mon','mkt'],dine:['tdy','sal','men','cus','mon','mkt'],all:['tdy','sal','men','cus','mon','mkt']};
 const CHX=['rep','chk','cu'];// reached from the settings menu in every mode
-const CHL0={tdy:'Overview',sal:'Sales',mon:'Finance',kit:'Customer',cus:'Customer',men:'Menu',out:'Outlet',bk:'Bookings',cu:'Explore',rep:'Weekly Report',chk:'Settings'};
+const CHL0={tdy:'Overview',sal:'Sales',mon:'Finance',kit:'Customer',cus:'Customer',men:'Menu',out:'Outlet',bk:'Bookings',cu:'Explore',rep:'Reports',chk:'Settings'};
 const CHL={del:{},dine:{cus:'Guests',bk:'Bookings'},all:{}};
 const CHSH={del:{sal:'Sales',mon:'Finance',kit:'Customer',cus:'Customer',out:'Outlet'},dine:{sal:'Sales',mon:'Finance',cus:'Guests',bk:'Bookings'},all:{sal:'Sales',mon:'Finance',cus:'Customer',out:'Outlet',bk:'Bookings'}};// short labels for the phone tab bar
 const T3NAV0=T3NAV.map(x=>x.slice());
@@ -5264,7 +5248,7 @@ function cfMap(){if(V.tab!='out')return;const o=V.outv,F={costs:'pl',keep:'sum',
 // keep labels, platform and dine-in settings in line with the switch; move off a tab the mode does not have
 function chnSync(){cfMap();const m=chv(),f=chn();V.dine=f!='del';if(f!='del')V.pf='all';try{brSync()}catch(e){}
 for(const x of T3NAV){const k=x[0],b=T3NAV0.find(y=>y[0]==k);x[1]=(CHSH[m]||{})[k]||(b?b[1]:x[1])}
-for(const k in CHL0)BHL[k]=chnLab(k);BHL.rep='Weekly Report · '+(f=='all'?'Combined':f=='dine'?'Dine-in':'Delivery');
+for(const k in CHL0)BHL[k]=chnLab(k);BHL.rep='Reports · '+(f=='all'?'Combined':f=='dine'?'Dine-in':'Delivery');
 let nk=navKey(V.tab);if(m=='del'&&nk=='cus'){V.tab='kit';nk='kit'}if(m!='del'&&nk=='kit'){V.tab='cus';nk='cus'}if(!chnTabs().includes(nk)&&!CHX.includes(nk))V.tab='tdy';if(V.tab=='dine')V.tab='ov';if(f!='del'&&(V.tab=='cmp'||V.tab=='fun')||f!='dine'&&V.tab=='bk')V.tab='ov';if(f=='dine'&&V.ppc&&V.ppc!='all'&&V.ppc!='dine')V.ppc='all'}
 function chnSet(m){if(m=='cat')return catPick();if(!CHT[m]||m==V.chn&&!V.chf&&!catOn()&&!V.chw)return;V.ovc='';V.chw='';V.chn=m;V.chf='';cfCus();V.svx=0;chnSync();render();chnSay(CHNM.find(x=>x[0]==m)[1]);try{window.scrollTo(0,0)}catch(e){}}
 function chnSay(n){try{if(matchMedia('(hover: none)').matches){let t=$('#chtoast');if(!t){t=document.createElement('div');t.id='chtoast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent='Showing '+n;t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}}catch(e){}}
@@ -5312,8 +5296,6 @@ const tb=`<div class="t3scroll"><table class="t3tb"><thead><tr><th scope="col" c
 const A=Object.entries(dgrp(B,b=>key(b)+' · '+(b.area||'—'))).map(([l,x])=>{const s=dsum(x);return{l,v:s.v,s:`${n3(s.n)} bills, average ${money(s.ab)}`}}).sort((a,b)=>b.v-a.v);
 return t3sec('dn-osc','Outlet scorecard',Bp?`Change against ${t3short(C.pv[0])} – ${t3short(C.pv.at(-1))}.`:'',tb)+(A.length>R.length+2?t3sec('dn-oar','Dining areas and sections','Each outlet split by the area or section on the bill.',hbar(A)):'')}
 
-// weekly report for a chosen part of the business (from the settings menu)
-function repGo(m){bPop('');if(CHT[m]&&m!=V.chn){V.chn=m;chnSync()}go3('rep')}
 
 // ---------- customer funnel: Ads / Menu / Custom, one flowing funnel per platform + combined, no animation ----------
 function fpc(p){return p=='all'?'var(--cmb)':COL[p]||'var(--ac)'}
@@ -5645,7 +5627,7 @@ ${top?`<button class="hsecn ha-${top.t}" ${hmGo(top.go)}><i></i><span>${top.h}</
 // ---------- the page ----------
 function tdy(){if(!FID.s&&chn()!='dine')return'<div class="t3"><p class="t3empty">Net Sales is not mapped yet. Open Settings to map it.</p></div>';const d=t3day();if(!d)return'<div class="t3"><p class="t3empty">No days loaded yet.</p></div>';const b=t3base(),i=b.indexOf(d),B=t3brief(d),bs=brList();
 let S=[];try{S=hmSections()}catch(e){console.error(e)}const pend=S===null;if(pend)S=[];
-return`<div class="t3"><header class="t3hd"><div class="t3nav"><button class="t3ar" ${i>0?'':'disabled'} onclick="V.tday='${b[i-1]}';render()" aria-label="Previous day">‹</button><h1>${t3long(d)}</h1><button class="t3ar" ${i<b.length-1?'':'disabled'} onclick="V.tday='${b[i+1]}';render()" aria-label="Next day">›</button>${d!=b.at(-1)?`<button class="t3lnk" onclick="V.tday=null;render()">Back to latest</button>`:''}<button class="t3lnk" onclick="go3('rep')">Weekly report</button></div>
+return`<div class="t3"><header class="t3hd"><div class="t3nav"><button class="t3ar" ${i>0?'':'disabled'} onclick="V.tday='${b[i-1]}';render()" aria-label="Previous day">‹</button><h1>${t3long(d)}</h1><button class="t3ar" ${i<b.length-1?'':'disabled'} onclick="V.tday='${b[i+1]}';render()" aria-label="Next day">›</button>${d!=b.at(-1)?`<button class="t3lnk" onclick="V.tday=null;render()">Back to latest</button>`:''}<button class="t3lnk" onclick="go3('rep')">Reports</button></div>
 ${bs.length<2?'':`<div class="t3chips" role="group" aria-label="Brand">${['all',...bs].map(x=>`<button class="${bOn(x)?'on':''}" aria-pressed="${bOn(x)}" onclick="brPick(event,'${x}')">${x=='all'?'All brands':esc(BRS[x]||x)}</button>`).join('')}</div>`}</header>
 <p class="t3brief">${B.s}</p>${B.s2?`<p class="t3why">${B.s2}</p>`:''}
 ${t3strip(d)}
@@ -5806,7 +5788,7 @@ p.innerHTML=`${u?`<button type="button" class="gph" onclick="prOpen()" title="Ed
 <div class="gpg">${act('M5 4h14v17l-7-4-7 4z','Save view',"V.svx=1;V.svo=1;bSv()")}${act('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1','Copy link',"bPop('');svLink()")}${act('M4 20l1.5-4A8 8 0 1 1 8 18.5zM9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 1c-1 0-2.5-1.5-2.5-2.5l1-1-1-2z','WhatsApp',"bPop('');wsOpen()")}${act('M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z','PDF',"bPop('');setTimeout(()=>window.print(),50)")}</div>
 ${V.svx?`<form class="gpf" onsubmit="event.preventDefault();svSave(this.n.value);setTimeout(()=>{const p=$('#bsetp');if(p&&!p.hidden)bSv()},30)"><input name="n" aria-label="Name for this view" placeholder="Name this view, e.g. Mahabelly weekly" maxlength="40" autofocus><button>Save</button><button type="button" class="gpx" onclick="V.svx=0;bSv()" aria-label="Cancel">×</button></form>`:''}
 ${L.length?`<div class="gpv"><small>Saved views</small><div>${L.map((x,i)=>`<span class="gpvc"><button type="button" onclick="bPop('');svApply(ADJ.sv[${i}].v)">${esc(x.n)}</button><button type="button" class="gpx" onclick="ADJ.sv.splice(${i},1);render();setTimeout(bSv,30)" aria-label="Delete ${esc(x.n)}">×</button></span>`).join('')}</div></div>`:''}
-<div class="gpr"><small>Weekly report</small><div class="gprw" role="group" aria-label="Weekly report for">${[['del','Delivery'],['dine','Dine-in'],['all','Combined']].map(([k,l])=>`<button type="button" onclick="repGo('${k}')"${k=='dine'&&!D.pp?' disabled':''}>${bic(k,15)}<span>${l}</span></button>`).join('')}</div></div>
+<div class="gpr"><small>Reports</small><div class="gprw" role="group" aria-label="Reports">${[['w','Weekly'],['m','Monthly'],['q','Quarterly']].map(([k,l])=>`<button type="button" onclick="repGoP('${k}')"><span>${l}</span></button>`).join('')}</div></div>
 <div class="gpf2"><button type="button" class="gpset" onclick="bPop('');V.setv='start';go3('chk')">${sxIc('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',16)}<span>All settings</span>${nb?`<span class="bpbg">${nb}</span>`:''}</button>${u?`<button type="button" class="gpout" onclick="authLogout()">Log out</button>`:''}</div>`;
 const f=p.querySelector('.gpf input');if(f)f.focus()}
 
@@ -5829,8 +5811,8 @@ out:['Outlet roll call.','Some outlets sprint, some stroll. Let’s see which.',
 cu:['Explore mode: poke around, nothing breaks.','Pick any two periods and let them argue.'],
 bk:['Bookings and alerts: the inbox, minus the inbox.','Tables booked, payments in, issues flagged.'],
 chk:['Settings: where the dashboard learns its manners.','Tidy settings, tidy numbers.'],
-rep:['The weekly report: the one worth forwarding.']};
-const QN={tdy:'the Overview',sal:'Sales',mon:'Finance',kit:'Customer',cus:'Customer',men:'Menu',out:'Outlet',cu:'Explore',bk:'Bookings',chk:'Settings',rep:'the weekly report'};
+rep:['Reports: the pages worth forwarding.']};
+const QN={tdy:'the Overview',sal:'Sales',mon:'Finance',kit:'Customer',cus:'Customer',men:'Menu',out:'Outlet',cu:'Explore',bk:'Bookings',chk:'Settings',rep:'Reports'};
 function qLine(o){const t=navKey(V.tab),h=new Date().getHours(),n=o.n||1,pick=a=>a[n%a.length],fav=Object.entries(o.v||{}).sort((a,b)=>b[1]-a[1])[0],away=o.prev?Math.round((new Date(o.day)-new Date(o.prev))/864e5):0;
 if(n<=2)return'First time here? Start with the Overview: it reads every other page for you.';
 if(o.today==1&&away>=3)return`Welcome back. ${away} days away, and the orders kept coming.`;
@@ -6331,7 +6313,7 @@ const PFWM=new WeakMap();function pfWM(fn,L){if(!Array.isArray(L))return fn(L);c
 // until the view, data or settings change (bookings depend on the clock, so they refresh every 5 minutes).
 // When they need working out again (new dates, brand, data…), the page is drawn straight away with
 // placeholders and the sections are read in short slices between frames, so the page never freezes.
-var HMSYNC=false,HMP=null;const HMSC=pfLRU(8),HMSKIP={tab:1,fxn:1,so:1,setv:1,sq2:1,xoX:1,xoN:1,
+var HMSYNC=false,HMP=null;const HMSC=pfLRU(8),HMSKIP={tab:1,rk:1,rw:1,rcm:1,rx:1,fxn:1,so:1,setv:1,sq2:1,xoX:1,xoN:1,
   // what is ticked, opened, picked or compared on the Overview itself doesn't change the sections (tests/notices.py checks this)
   tk:1,tkall:1,tkf:1,tkmore:1,tcmp:1,tcm:1,tday:1,tdl:1,atlog:1,atopen:1,ovf:1,ovc:1,chw:1/* the pair is in the key by itself */,ovl:1,ovp:1,oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,dgp:1,kck:1,kto:1,gf:1,oac:1,oacm:1,oapl:1};
 // the last result for the same view, whatever the clock says: shown while the numbers are read again
@@ -6676,7 +6658,7 @@ const TOURS=[
  {s:'.ovar',t:'Areas',b:'Shortcuts into every page with a headline number, so you can jump straight to what you need.'},
  {s:'.bhs',t:'Search',b:'Press Ctrl K (or tap here) to jump to any page, outlet, brand or dish.'},
  {s:'.bsy',t:'Sync',b:'Pulls the latest rows from your sheet. Data you sync on one device shows on your others too.'},
- {s:'.bset',t:'Menu and settings',b:'Saved views, sharing, the weekly report, your profile and Settings live here.'},
+ {s:'.bset',t:'Menu and settings',b:'Saved views, sharing, weekly, monthly and quarterly reports, your profile and Settings live here.'},
  {s:'.btour,.bset',t:'Tips on every screen',b:'The first time you open a new screen, a short tip explains what is there. To see them again, press ? at the top, or Tips in the menu.'}
 ]},
 {id:'filters',v:1,when:()=>trVis('#fb'),steps:[
@@ -8145,7 +8127,7 @@ function ovHead(S){const b=t3base(),i=b.indexOf(S.d),pv=S.per?ovPerTo(S,-1):S.f?
   let br='';if(bs.length>1){const one=V.brand!='all'&&V.brand!='*m',all=ovBrands(S);br=`<details class="ovbm"><summary aria-label="Brand">${V.brand=='all'?'All brands':one?esc(BRS[V.brand]||V.brand):(V.bm||[]).length+' brands'}${ovIc(OVI.dn,14)}</summary><div>${[['all','All brands',sm(all.map(x=>x.v)),null],...all.map(x=>[x.b,BRS[x.b]||x.b,x.v,x.g])].map(([k,l,v,g])=>`<button type="button" aria-pressed="${V.brand==k}" onclick="ovBrand('${esc(k)}')"><span class="ovck">${V.brand==k?ovIc(OVI.done,14):''}</span><b>${esc(l)}</b><em class="${t3cls(g)}">${t3sg(g)}</em><span class="t3num">${t3m(v)}</span></button>`).join('')}</div></details>`}
   let ol='';if(V.outlet&&V.outlet!='all'){let n='Some outlets';try{n=opLabel()[0]}catch(e){}ol=`<button type="button" class="ovpl ovon" onclick="V.outlet='all';V.om=[];render()" aria-label="Show all outlets, now ${esc(n)}">${esc(n)}${ovIc(OVI.x,13)}</button>`}
   return`<div class="ovhd"><div class="ovnav"><div class="ovdt">${ar(pv,'l','Previous')}<button type="button" class="ovdb" onclick="dpOpen('top',this)" aria-haspopup="dialog" title="Pick a day or several days">${ICAL}<span>${isPhone()&&!S.wk?t3day0(S.d).slice(0,3)+', '+t3short(S.d):ovLab(S)}</span>${ovIc(OVI.dn,14)}</button>${ar(nx,'r','Next')}</div>${S.per?`<button type="button" class="ovpl ovon" onclick="ovPerClear()">${isPhone()?'Clear':'Clear dates'}${ovIc(OVI.x,13)}</button>`:S.d!=b.at(-1)||S.f?`<button type="button" class="ovpl" onclick="ovLatest()">${isPhone()?'Latest':'Latest day'}</button>`:''}${udOn()&&V.tdl?`<button type="button" class="ovpl" onclick="V.ovf=null;V.tdl=0;V.tcmp=null;render()">Back to ${dsLbl(V.from,V.to)}</button>`:''}</div>
-<div class="ovnav ovn2">${ol}${br}<button type="button" class="ovpl" onclick="go3('rep')">${ovIc(OVI.doc,14)}Weekly report</button></div></div>`}
+<div class="ovnav ovn2">${ol}${br}<button type="button" class="ovpl" onclick="go3('rep')">${ovIc(OVI.doc,14)}Reports</button></div></div>`}
 function ovBrands(S){const s=[V.brand,V.outlet,V.ovc];V.brand='all';V.outlet='all';try{const cat=ovCh()=='cat'||s[2]=='cat';return brList().map(b=>{const q=ovNum(S.s,r=>r.br==b),c=hmCOn()&&b==hmCBr()?(dvCat([S.s.a,S.s.b])||{}).v||0:0;return{b,v:cat?c:(q.v||0)+c,g:cat?null:q.g}}).sort((x,y)=>y.v-x.v)}finally{[V.brand,V.outlet,V.ovc]=s}}
 // ---------- the total, the channels and where the sales came from ----------
 function ovHero(S,q){const k=ovCh(),v=k=='cat'?q.cat:ovAll(q),us=S.per?`${t3m(q.u)} on ${S.per.vs}`:S.wk?'usual for these days':'a usual '+t3day0(S.d),miss=S.wk?[]:PS.filter(p=>D[p]&&chn()!='dine'&&!t3has(p,S.d));
@@ -8382,7 +8364,7 @@ ${L.length?`<ul class="sflog">${L.slice(0,12).map(x=>`<li><span>${new Date(x.t).
 <div class="sfa"><button type="button" class="sfbtn" onclick="sfCopy()">Copy log</button><button type="button" class="sfbtn" onclick="try{localStorage.removeItem('${SFK}')}catch(e){}render()">Clear</button></div>`:''}</div>`}
 function sfCopy(){const t=sfLoad().map(x=>[new Date(x.t).toISOString(),x.tab,x.ch,x.p,x.m,x.w].join(' | ')).join('\n');try{navigator.clipboard.writeText(t).then(()=>sfToast('Problems log copied.'),()=>sfToast('Could not copy.'))}catch(e){sfToast('Could not copy.')}}
 
-const NAVT=[['tdy','','Today'],['mon','','Money'],['kit','','Kitchen'],['cus','','Customers'],['men','','Menu'],['rep','','Weekly report'],['ov','◧','Sales overview'],['ins','◆','Insights'],['cmp','⇄','Compare'],['cu','▤','Custom'],['out','◎','Outlets'],['chk','⚙','Settings']];
+const NAVT=[['tdy','','Today'],['mon','','Money'],['kit','','Kitchen'],['cus','','Customers'],['men','','Menu'],['rep','','Reports'],['ov','◧','Sales overview'],['ins','◆','Insights'],['cmp','⇄','Compare'],['cu','▤','Custom'],['out','◎','Outlets'],['chk','⚙','Settings']];
 function render(){document.body.classList.add('v3');try{mFix();chnSync()}catch(e){console.error(e)}CHS={};CID=0;HC={};try{NA=FID.s?t3open():0}catch(e){NA=0}try{dhData();NB=nbCount()}catch(e){DHN=0}if(FT){clearInterval(FT);FT=0}const f=$('#fb');navDraw();let b;
 try{if(!D.swiggy&&!D.zomato&&V.tab!='chk'&&!(typeof rlSmm=='function'&&rlSmm())){b='<div class="c empty"><p style="margin:0 0 12px">Load your Swiggy, Zomato and Field Matcher tabs to get started.</p><button onclick="V.tab=\'chk\';V.so[\'sec-src\']=true;render()">Open Settings → Data source</button></div>';f.hidden=true}
 else{const r=v3route();b=r.b;if(r.bar){f.hidden=false;f.innerHTML=fbtn()+fbar()}else f.hidden=true}}catch(e){console.error(e);const w=((e.stack||'').split('\n').slice(1,3).map(x=>x.trim().replace(/^at /,'').replace(/\s*\(.*$/,'')).join(' ← '));b='<div class="c empty">Something went wrong while drawing this view: '+esc(e.message)+'<small class="mut" style="display:block;margin-top:6px">In '+esc(w||'?')+' · page '+esc(V.tab)+' · '+esc(typeof chn=='function'?chn():'')+'</small></div>'}$('#mn').innerHTML=`<div class="ph"><b>${esc(rname())} · ${(NAVT.find(x=>x[0]==V.tab)||[])[2]||''}</b><span>Printed ${new Date().toLocaleString()}</span></div>`+b;asv();frs();if(V.tab=='chk')setPost();fitScale();try{bTop()}catch(e){}fitCards();document.querySelectorAll('.t3strip').forEach(e=>{const o=e.querySelector('.on');e.scrollLeft=o?o.offsetLeft-e.clientWidth+60:e.scrollWidth})}
@@ -8938,7 +8920,7 @@ if(compQ)o.push(['wn',`${Math.round(compQ)} items given free (complimentary), wo
 return`<div class="c"><h2>Menu insights from Petpooja <button class="sb" onclick="V.tab='cmp';V.cv='pp';V.ppv='items';render()">Open item analysis</button></h2><p class="mut" style="margin-top:-6px">${R.length.toLocaleString('en-IN')} bill lines, ${dm(DS[0])} – ${dm(DS.at(-1))}, following the brand, outlet and dates in the top bar${V.pf!='all'?` (${NM[V.pf]} orders only)`:''}.</p>${o.map(i=>`<div class="in"><span class="dot ${i[0]}"></span><span>${i[1]}</span></div>`).join('')}</div>`}
 
 viewLoad();tabMig();thmApply();arfStart();authGate(function(){$('#sid').value=LS('sid')||SHEET_ID;render();bootFast();});
-</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?f8ce1586"></script><style id="mobmenu">
+</script><script type="application/octet-stream" id="smpz" data-src="sample.bin?46cafd10"></script><style id="mobmenu">
 /* ---- Menu screen on phones (Dec 17): keep every section inside the screen ---- */
 /* dark-mode contrast for the size and flavour split under each item (was near black) */
 #mn .ppmix{color:var(--bmut,var(--mut))}
@@ -10010,6 +9992,22 @@ body.v3 #mn .t3scroll:has(>.ktt){max-height:none!important}
 /* Catering's own view (catch.js): its brand is always the restaurant's, and Sales has one page */
 body.oncat #fb .sg[aria-label=Brand],body.oncat #mn .t3subn:has(>button:only-child){display:none!important}
 .catt :is(th,td).t3num{text-align:right}.catt .oatt>*{font-weight:700}
+/* rep2.css (1 Jan 2027): weekly, monthly and quarterly reports */
+.rpk{display:grid;gap:12px;margin:0 0 18px}.rpk .t3repc{margin:0}.rpk .t3chips:empty{display:none}.rpx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px}.rpx>span{color:var(--bmut);margin-right:4px}
+.rpx button{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--bline2);background:none;color:var(--bmut);font-weight:600;font-size:13px}.rpx button[aria-pressed=true]{color:var(--bink);background:var(--bpill)}.rpx button[aria-pressed=false]{text-decoration:line-through;opacity:.75}
+.rpa{max-width:1080px;--ovdel:#F97316;--ovcat:#65A30D}.rpnt{margin:0 0 6px;font-size:12.5px;color:var(--bmut)}.rpa header .t3mut{font-size:13.5px}.rpa .rpg{margin-top:34px;padding-top:22px;border-top:1px solid var(--bline2)}.rpa .rpg:first-of-type{border:0;padding:0;margin-top:18px}.rpa .rpg>h2{font-size:24px;margin:0 0 12px}
+.rpb{margin-top:22px;min-width:0}.rpg>h2+.rpb{margin-top:0}.rpb h3{font-size:15.5px;font-weight:700;margin:0 0 4px;color:var(--bink)}
+.rp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 30px}.rpa .rpt td small,.rpa .rpt th small{display:block;font-weight:400;font-size:12px;color:var(--bmut)}
+.rpa .rpt{width:100%}.rpa .rpt td,.rpa .rpt tbody th{padding-top:8px;padding-bottom:8px}.rpa .rpt td{white-space:nowrap}.rpm td:last-child{width:170px}.rpz{color:var(--bmut)}.rpi{display:inline-block;width:14px}.rpv thead th{text-align:left!important}.rpv td.t3l{white-space:normal!important;text-align:left}
+.rps{display:flex;align-items:flex-end;justify-content:flex-end;gap:2px;height:24px}.rps i{flex:0 1 9px;min-width:1px;background:var(--ovaov);border-radius:2px 2px 0 0;opacity:.75}
+.rpu,.rpl{margin:12px 0 0;padding:0 0 0 20px;font-size:15px;line-height:1.5;display:grid;gap:5px}.rpl{gap:12px}.rpl span{display:block;color:var(--bmut);font-size:13.5px}.rpn{margin-top:12px}.rpa .rpt:not(.rpv) th{max-width:320px}
+.rpcb{display:flex;gap:4px;height:220px;align-items:stretch}.rpcc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:center}.rpcc>span{display:flex;flex-direction:column;gap:1px;min-height:1px}.rpcc i{border-radius:2px;min-height:1px}.rpcc b{font-size:12px;font-weight:600;white-space:nowrap}.rpcc b.rph{display:none}.rpcc small{font-size:11.5px;color:var(--bmut);margin-top:6px;white-space:nowrap}.rpc .ovlg{margin-top:12px}
+@media(max-width:700px){.rpa .rpt tbody th,.rpa .rpt .t3chn{white-space:normal}.rpa .rpt tbody th{min-width:96px}.rpa{padding:18px 16px!important}.rpa .rpg{margin-top:26px;padding-top:18px}.rpcb{height:170px;gap:2px}.rpcc b{font-size:9.5px}.rpcc small{font-size:9px}.rpk .t3repc{align-items:stretch;flex-direction:column}.rpk .t3inl select{flex:1}.rpx button{height:40px}}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}.rpa{box-shadow:none!important;padding:0!important;max-width:none!important;border:0!important}.rpa *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.kttop{display:none!important}.rpa .t3scroll{overflow:visible!important;max-height:none!important}
+.rpa .rpt,.rpa .ktt,.rpa .t3tb{font-size:10.5px!important}.rpa .t3tb td,.rpa .t3tb th{padding:4px 5px!important}.rpa tr,.rpl li,.rpc{break-inside:avoid}.rpa h2,.rpa h3{break-after:avoid}.rpa thead{display:table-header-group}.rpm td:last-child{width:110px}.rps{height:16px}.rp2{grid-template-columns:1fr 1fr;gap:0 18px}.rpcb{height:150px}.rpcc b{font-size:8px}.rpcc small{font-size:8px}.rpa .rpg{margin-top:20px;padding-top:12px}.rpb{margin-top:14px}.rpa .t3brief{font-size:19px}.rpu{font-size:12.5px}}
+/* printed: the report alone, without the page around it */
+@media print{body:has(.rpa) :is(aside.sd,.smb,.ph),body.v3:has(.rpa) #bgr.bgr.bgr{display:none!important}body.v3 #mn .rpa .ktt tbody tr.ktr[hidden]{display:table-row!important}.rpa .ktt .ktb{display:inline-flex!important;padding:0!important;min-height:0!important;height:auto!important;font-size:10.5px!important}.rpa .ktt .fza{display:none!important}.rpa .ktt .ktb small{display:none}
+.rpa .kt1 th{padding-left:16px!important}.rpa .kt2 th{padding-left:30px!important}.rpa .t3tb th,.rpa .t3tb th b,.rpa .t3chn{font-size:10.5px!important;min-width:0!important}.rpa .t3tb thead th{font-size:9.5px!important}.rpa .rpt td small,.rpa .rpt th small{font-size:9px}.rpb{break-inside:avoid}.rpb:has(.ktt){break-inside:auto}.rp2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rp2 .t3tb td,.rp2 .t3tb th{padding:3px 3px!important}.rp2 .rpm td:last-child,.rp2 .rpm thead th:last-child{display:none}}
 </style><script id="mkt2js">// mkt2.js — Marketing page, redesigned in the bento style of the login screen and the redesigned pages:
 // a row of pastel number tiles up top, then spend, outlets, campaigns, reviews, Google Business Profile and Instagram.
 // Same data as Duet's page (mkAds, mkManual, mkReviews, adsSpend, the GBP Raw / IG Raw tabs); only the layout is new.
@@ -11794,10 +11792,10 @@ function dvOv(ds){dvLoad();return dvCat(ds)}
 const CATT=()=>fnOk()?['tdy','sal','mon']:['tdy','sal'];
 {const _c=chnTabs;chnTabs=function(){return catOn()?CATT():_c.apply(this,arguments)}}
 function catPick(){const y=scrollY,ov=V.tab=='tdy';V.ovc='cat';V.brand=bOk(DBRK)?V.brand:'all';if(chv()!='all'||V.chf){V.chn='all';V.chf='';V.svx=0;chnSync()}V.chw='';
-  if(!ov){const k=navKey(V.tab);if(k=='mon'&&fnOk())V.monv='cater';else V.tab='ov'}
+  if(!ov&&V.tab!='rep'){const k=navKey(V.tab);if(k=='mon'&&fnOk())V.monv='cater';else V.tab='ov'}
   dvLoad();ovDraw();try{scrollTo(0,ov&&isPhone()?y:0)}catch(e){}}
 // before each drawing: a link, a search result or a brand that catering has nothing for goes back to All
-function catFix(){if(V.chw&&(!chW()||V.chw!='del+dine'&&(!dvCBr()||dnpCur()||catNone())))V.chw='';if(V.ovc!='cat')return;if(!catOn())return void(V.ovc='');const k=navKey(V.tab);if(V.tab=='tdy'||V.tab=='chk'||V.tab=='set'||V.tab=='ov')return;
+function catFix(){if(V.chw&&(!chW()||V.chw!='del+dine'&&(!dvCBr()||dnpCur()||catNone())))V.chw='';if(V.ovc!='cat')return;if(!catOn())return void(V.ovc='');const k=navKey(V.tab);if(V.tab=='tdy'||V.tab=='chk'||V.tab=='set'||V.tab=='ov'||V.tab=='rep')return;
   if(k=='mon'&&fnOk()&&(V.monv=='cater'||V.monv=='cashc'&&(V.oat||{})['mon Cash and catering']=='Catering'))return;V.ovc=''}
 // ---- two channels together, picked the way brands are: Shift-click (Ctrl or ⌘ too) adds or takes away, a plain click picks one. All three is All ----
 function chnTap(e,k,ov){if(k!='all'&&mKey(e)){if(e.preventDefault)e.preventDefault();return chnMulti(k)}return ov?ovPickCh(k):chnSet(k)}
@@ -12277,11 +12275,148 @@ const JNC=[['speed','Speed and availability','del'],['cust','Customers','del'],[
 // ---------- Menu: "What the bills say" on the overview, not under the scores ----------
 {const _m=menPage;menPage=function(){if(chn()=='dine')return _m.apply(this,arguments);if(V.menv=='score'){const f=mnInsights;mnInsights=()=>'';try{return _m.apply(this,arguments)}finally{mnInsights=f}}
  const h=_m.apply(this,arguments);if(V.menv&&V.menv!='ov')return h;let n='';try{n=mnInsights()||''}catch(e){console.error(e)}const i=n?h.indexOf('id="ov-p1"'):-1,j=i<0?-1:h.lastIndexOf('<',i);return j<0?h+n:h.slice(0,j)+n+h.slice(j)}}
+
+// ===== rep2.js (1 Jan 2027): weekly, monthly and quarterly reports =====
+// Owner, 1 Jan 2027: "Add option to take out monthly and quarterly reports as well and redo reports as there are a lot of things added since weekly report
+// function was added". Every figure comes from the same definitions as the tabs (OAN and oaM in ovall.js), so a report and its tab always agree.
+// The channel, brand and outlet are the dashboard's own filters. V.rk = 'w', 'm' or 'q', V.rw = the dates picked, V.rcm = 'y' to compare with a year before,
+// V.rx = sections left out. None of these are saved; all are in HMSKIP (perf2.js).
+const RPK={w:['Weekly','Week','the week before'],m:['Monthly','Month','the month before'],q:['Quarterly','Quarter','the quarter before']};
+const RPS=[['sum','Summary'],['sal','Sales'],['out','Kitchens'],['men','Menu'],['cus','Customers'],['mkt','Marketing'],['fin','Finance'],['todo','To do']];
+const rpMo=m=>MNF[+m.slice(5,7)-1],rpAdd=(m,n)=>{const t=+m.slice(0,4)*12+ +m.slice(5,7)-1+n;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')},rpEnd=m=>addD(rpAdd(m,1)+'-01',-1);
+const rpK=()=>RPK[V.rk]?V.rk:'w';
+// the dates of one report from its first day; id = first day
+function rpPer(k,a){const m=a.slice(0,7),b=k=='w'?addD(a,6):rpEnd(k=='m'?m:rpAdd(m,2));return{k,id:a,a,b,l:k=='w'?`${t3short(a)} – ${t3short(b)} ${b.slice(0,4)}`:k=='m'?`${rpMo(m)} ${m.slice(0,4)}`:`${rpMo(m)} to ${rpMo(b.slice(0,7))} ${b.slice(0,4)}`}}
+const rpSt=(k,d)=>k=='w'?addD(d,-wdx(d)):k=='m'?d.slice(0,7)+'-01':d.slice(0,5)+String(Math.floor((+d.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01';
+function rpList(k,B){const S=[...new Set(B.map(d=>rpSt(k,d)))].sort().reverse(),z=B.at(-1);return S.map(a=>Object.assign(rpPer(k,a),{sofar:z<rpPer(k,a).b,late:B[0]>a}))}
+// the days compared with: the whole period before, or as many days of it when this one is not over
+function rpPrev(p,z,y){const a=y?(p.k=='w'?addD(p.a,-364):String(+p.a.slice(0,4)-1)+p.a.slice(4)):p.k=='w'?addD(p.a,-7):rpAdd(p.a.slice(0,7),p.k=='m'?-1:-3)+'-01',q=rpPer(p.k,a),n=udDays(p.a,z).length,e=z<p.b?addD(a,n-1):q.b;return{a,b:e<q.b?e:q.b,l:q.l}}
+// the bars inside one report: days of a week or month, weeks of a quarter; W = the columns of the table by week or by month
+function rpBk(p,ds){const by=(f,l)=>{const o={};for(const d of ds)(o[f(d)]=o[f(d)]||[]).push(d);return Object.keys(o).sort().map(k=>({k,l:l(k,o[k]),ds:o[k]}))},day=()=>by(d=>d,d=>p.k=='w'?WDL[wdx(d)].slice(0,3)+' '+ +d.slice(8):''+ +d.slice(8));
+ return{B:p.k=='q'?by(d=>addD(d,-wdx(d)),(k,L)=>t3short(L[0])):day(),W:p.k=='w'?[]:p.k=='m'?by(d=>'W'+ovWk(d),(k,L)=>`${k}, ${+L[0].slice(8)}–${+L.at(-1).slice(8)}`):by(d=>d.slice(0,7),k=>rpMo(k))}}
+const rpCh=(a,b,ty,good)=>{if(a==null||b==null||isNaN(a)||isNaN(b)||!b&&!oaPt(ty))return'';const g=oaPt(ty)?a-b:(a-b)/Math.abs(b)*100,z=Math.abs(g)<(oaPt(ty)?.05:.5);if(!oaPt(ty)&&g>=1000)return`<span class="${good>0?'t3up':'t3dn'}">over 10×</span>`;return`<span class="${z?'rpz':(g>0)==(good>0)?'t3up':'t3dn'}">${z?'same':(g>0?'+':'−')+Math.abs(g).toFixed(oaPt(ty)?1:0)+(ty=='pct'?' pts':ty=='min'?' min':ty=='star'?'':'%')}</span>`};
+const rpT=(h,b,c='')=>b.length?`<div class="t3scroll"><table class="t3tb rpt nolong ${c}"><thead><tr>${h.map((x,i)=>`<th scope="col"${i?'':' class="t3l"'}>${x}</th>`).join('')}</tr></thead><tbody>${b.join('')}</tbody></table></div>`:'';
+const rpR=(n,T,c='',s='')=>`<tr><th scope="row"><span class="t3chn">${c?`<i style="background:${c}"></i>`:''}<span>${n}${s?`<small>${s}</small>`:''}</span></span></th>${T.map(x=>`<td class="t3num">${x??'—'}</td>`).join('')}</tr>`;
+const rpBx=(t,h,s='')=>h?`<div class="rpb"><h3>${t}</h3>${s?`<p class="rpnt">${s}</p>`:''}${h}</div>`:'';
+// small bars beside a figure, one for each day or week of the report
+function rpBar(m,C){if(m.mo)return'';const v=C.B.map(b=>{const x=m.fn(b.ds);return x==null||isNaN(x)?null:x}),ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mx=Math.max(...ok),mn=m.a?0:Math.min(...ok)*.9,r=mx-mn||1;
+ return`<span class="rps" aria-hidden="true">${v.map((x,i)=>`<i title="${esc(C.B[i].l)}: ${x==null?'no figure':oaF(x,m.ty)}" style="height:${x==null?0:Math.max(6,(x-mn)/r*100).toFixed(0)}%"></i>`).join('')}</span>`}
+// a table of figures: now, before, change, and the bars. no = these figures have no earlier days to compare with
+function rpMet(L,C,no){const R=[];for(const m of L){if(!m||!m.fn)continue;const v=m.fn(C.ds);if(v==null||isNaN(v)||!v&&m.a)continue;const pv=!C.pv.length||no||m.nc?null:(()=>{const q=oaEn(m,{a:C.ds,L:[C.pv]});return[(m.cf||m.fn)(q.a),(m.cf||m.fn)(q.L[0])]})();
+  R.push(rpR(esc(m.l),[`<b>${oaF(v,m.ty)}</b>`,pv&&pv[1]!=null?oaF(pv[1],m.ty):'—',pv?rpCh(pv[0],pv[1],m.ty,m.good)||'—':'—',rpBar(m,C)],m.col||'',m.sub&&!/^\d/.test(m.sub)?esc(String(m.sub).replace(/<[^>]*>/g,'')):''))}
+ return rpT(['Figure','This '+C.w,C.cl,'Change',C.p.k=='q'?'By week':'By day'],R,'rpm')}
+// ---------- the figures, worked out for these dates only ----------
+function rpBuild(p,B){const y=V.rcm=='y',z=B.filter(d=>d<=p.b).at(-1),q=rpPrev(p,z,y),has=q.a>=B[0],ds=B.filter(d=>d>=p.a&&d<=p.b),pv=has?B.filter(d=>d>=q.a&&d<=q.b):[],C=Object.assign({p,q,ds,pv,all:udDays(p.a,z),w:RPK[p.k][1].toLowerCase(),cl:y?'Year before':RPK[p.k][1]+' before',cw:y?`the same ${RPK[p.k][1].toLowerCase()} last year`:RPK[p.k][2],S:{},say:[]},rpBk(p,ds));
+ const keep=V.pf,_t=oaTiles;V.pf='all';oaTiles=G=>{for(const g of G)for(const m of g.m)if(m.n)m.l=m.n;return G.filter(g=>g.m.length)};
+ try{const s=oaSig();if(OAC.s!=s)OAC={s,m:new Map()};return oaAt(p.a,z,()=>{const c=Object.assign({},perDs(),{ds,pv}),P={a:ds,b:pv},X={},only=catOn();
+   for(const k of['sal',...(only?[]:['men','cus','mkt',...(fnOk()?['fin']:[])])]){const w=OVREC;OVREC={K:[],I:[]};try{X[k]=k=='men'&&!D.pp?null:OAN[k](OVREC,P,c)}catch(e){console.error(e);try{safeLog(e,'report · '+k)}catch(x){}}finally{OVREC=w}}
+   C.X=X;C.ppn=!!pv.length&&!!D.pp&&pv[0]<D.pp.dates[0];C.g=(t,k)=>{const g=X[t]&&X[t].G.find(g=>g.k==k);return g?g.m:[]};
+   for(const[k]of RPS){if(k=='fin'&&!fnOk()&&chn()=='dine'||only&&!['sum','sal'].includes(k)||k=='sum')continue;try{C.S[k]=RPF[k](C,c)}catch(e){console.error(e);C.S[k]='<p class="t3empty">This part could not be worked out. The rest of the report is not affected.</p>';try{safeLog(e,'report · '+k)}catch(x){}}}
+   C.S.sum=RPF.sum(C,c);return C})}finally{V.pf=keep;oaTiles=_t}}
+// sales of every outlet, brand and platform on these days: {k, kb, p, v, o}
+function rpOut(ds){const R=[];if(!ds.length)return R;const m=chn();if(m!='dine')for(const[k]of omF2())for(const p of t3ch().filter(p=>p!='dine')){const f=r=>r.co==k,v=T(p,FID.s,ds,f);if(v)R.push({k,p,v,o:(FID.o?T(p,FID.o,ds,f):0)||0})}
+ if(m!='del'&&D.pp)ovIn(m=='all'?'all':'dine',()=>{const o={};for(const b of dbills(drows2(ds))){if(!(b.v>0))continue;const x=o[b.ok||b.pos]=o[b.ok||b.pos]||{k:b.ok||b.pos||'Other',kb:m=='all'?DBRK:null,p:'dine',v:0,o:0};x.v+=b.v;x.o++}R.push(...Object.values(o))});return R}
+// omF and drows leave out several picked brands or outlets; these don't
+const omF2=()=>Object.entries(outletMap()).filter(([k])=>bOk(brandOf(k))&&oOk(k));
+const drows2=ds=>{const o={};if(chn()=='all'&&!bOk(DBRK))return[];return dnpRows(D.pp.rows.filter(r=>r.ch=='dine'&&r.d>=ds[0]&&r.d<=ds.at(-1)&&(chn()=='all'||bOk(r.br))&&oOk(r.ok2)))};
+const rpBn=b=>b==DBRK?'Dine-in':BRS[b]||b;
+// kitchen, then brand, then platform, the order every outlet table uses
+function rpTree(id,hd,L,cells,pn){const add=L=>{const t={};for(const r of L)for(const f in r)if(typeof r[f]=='number')t[f]=(t[f]||0)+r[f];return t},by=(a,b)=>b.t.v-a.t.v,G=ktGroup(L).map(g=>Object.assign(g,{t:add(g.L),B:g.B.map(b=>Object.assign(b,{t:add(b.L)})).sort(by)})).sort(by);
+ return ktTree(id,hd,G.flatMap(g=>[{id:g.n,lv:0,n:g.n,sub:esc(g.B.map(b=>rpBn(b.b)).join(', ')),td:cells(g.t,g.L)},...g.B.flatMap(b=>[{id:g.n+'|'+b.b,up:g.n,lv:1,n:rpBn(b.b),td:cells(b.t,b.L)},...(b.b==DBRK||b.L.length<2&&b.L[0].p=='dine'?[]:b.L.slice().sort((x,y)=>y.v-x.v).map(r=>({id:g.n+'|'+b.b+'|'+r.p,up:g.n+'|'+b.b,lv:2,n:pn?pn(r.p):NM[r.p]||r.p,c:pn?FCC(r.p):COL[r.p],td:cells(r,[r])})))])])).replace('Tap a kitchen to see its brands, then a brand to see its platforms.','Tap a kitchen to see its brands, then a brand to see its platforms. A printed copy shows them all.')}
+const rpTd=L=>L.map(x=>`<td class="t3num">${x??'—'}</td>`).join('');
+const RPF={
+ sal(C){const{ds,pv}=C,M=C.g('sal','sal').length?C.g('sal','sal'):(C.X.sal?C.X.sal.G[0].m:[]),no=C.ppn&&chn()!='del';if(!M.length)return'';C.M=M;const main=M[0];C.v=main.fn(ds);C.b=pv.length&&!main.nc?(main.cf||main.fn)(pv):null;C.a=(main.cf||main.fn)(ds);
+  // the chart
+  const pts=C.B.map(b=>({l:b.l,v:main.fn(b.ds)||0,p:main.p?main.p(b.ds):[]})),mx=Math.max(1,...pts.map(x=>x.v)),leg=new Map();for(const x of pts)for(const[v,c,n]of x.p)if(v>0)leg.set(n,c);const every=C.p.k=='m'?pts.length>12:0;C.best=pts.slice().sort((a,b)=>b.v-a.v)[0];
+  const ch=`<div class="rpc" role="img" aria-label="${esc(main.l)} by ${C.p.k=='q'?'week':'day'}"><div class="rpcb">${pts.map(x=>`<div class="rpcc" title="${esc(x.l)}: ${money(x.v)}"><b class="${every?'rph':''}">${x.v?money(x.v):''}</b><span style="height:${(x.v/mx*100).toFixed(1)}%">${x.p.filter(q=>q[0]>0).map(([v,c])=>`<i style="flex:${v.toFixed(0)};background:${c}"></i>`).join('')}</span><small>${esc(x.l)}</small></div>`).join('')}</div>${leg.size>1?`<div class="ovlg">${[...leg].map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</div>`:''}</div>`;
+  // by channel, then platform or payment type
+  const t=oaKids([],ds),t0=pv.length&&!no?oaKids([],pv):[],tt=sm(t.map(x=>x.v))||0,rw=(x,o,lv)=>rpR(`${lv?'<em class="rpi"></em>':''}${esc(x.n)}`,[money(x.v),pctf(x.v/tt*100),x.k=='cat'||x.u=='event'?'—':rpCh(x.v,o?o.v:null,'cur',1)||'—',n3(x.o)+(x.u=='event'?` event${x.o==1?'':'s'}`:''),x.o&&x.u!='event'?money(x.v/x.o):'—'],x.c),CH=catOn()?'':rpT(['Channel','Sales','Share','Change','Orders','Average order'],[...t.flatMap(x=>[rw(x,t0.find(o=>o.k==x.k)),...(chn()=='all'&&x.k!='cat'?(K0=>oaKids([x.k],ds).map(q=>rw(q,K0.find(o=>o.k==q.k),1)))(t0.length?oaKids([x.k],pv):[]):[])])]);
+  C.t=t;C.t0=t0;
+  const fin=C.X.fin?C.X.fin.G[0].m:[],mk=C.X.mkt?C.X.mkt.G[0].m:[],W=C.W.length>1?rpT(['Figure',...C.W.map(w=>w.l)],[...M,mk.find(m=>m.k=='t'),fin.find(m=>m.k=='kept'),fin.find(m=>m.k=='kp')].filter(m=>m&&m.fn).map(m=>{const v=C.W.map(w=>m.fn(w.ds));return v.some(x=>x)?rpR(esc(m.l),v.map(x=>x==null||isNaN(x)?'—':oaF(x,m.ty)),m.col||''):''}).filter(Boolean),'rpw'):'';
+  let TG='';if(C.p.k=='m'&&chn()!='dine'&&!catOn()){const G=Object.entries(tgOuts()).filter(([k])=>ADJ.tg&&+ADJ.tg[k]>0&&bOk(brandOf(k))&&oOk(k)).map(([k,l])=>({l,t:+ADJ.tg[k],v:T('all',FID.s,ds,r=>r.co==k)||0})),R=(l,t,v)=>rpR(l,[money(t),money(v),`<span class="${v>=t?'t3up':''}">${(v/t*100).toFixed(0)}%</span>`,v>=t?`<span class="t3up">${money(v-t)} over</span>`:`${money(t-v)} short`]);if(G.length){const a=sm(G.map(x=>x.t)),b=sm(G.map(x=>x.v))||0;C.tg=[a,b];TG=rpT(['Outlet','Target','Sales','Achieved','Against target'],[...G.sort((a,b)=>b.v/b.t-a.v/a.t).map(x=>R(esc(x.l),x.t,x.v)),G.length>1?R('<b>All with a target</b>',a,b):''])}}
+  return ch+rpBx('Key figures',rpMet(M,C,no))+rpBx('By channel',CH,'Changes leave catering out, because events don’t repeat.'.slice(0,t.some(x=>x.k=='cat')?99:0))+rpBx(C.p.k=='q'?'Month by month':'Week by week',W,C.p.k=='m'?'Week 1 is the 1st to the 7th.':'')+rpBx('Month targets',TG,C.p.sofar?'The month is not over yet.':'')},
+ out(C,c){const{ds,pv}=C,no=C.ppn&&chn()!='del',L=rpOut(ds),L0=pv.length?rpOut(pv):[],M0=new Map(L0.map(r=>[[r.k,r.kb||'',r.p].join(),r.v]));if(!L.length)return'';const has=new Set(L.map(r=>[r.k,r.kb||'',r.p].join()));for(const r of L)r.b=M0.get([r.k,r.kb||'',r.p].join())||0;for(const r of L0)if(!has.has([r.k,r.kb||'',r.p].join()))L.push(Object.assign({},r,{v:0,o:0,b:r.v}));
+  const tt=sm(L.map(r=>r.v))||1,K=ktGroup(L).map(g=>({n:g.n,v:sm(g.L.map(r=>r.v))||0,b:sm(g.L.map(r=>r.b))||0})).sort((a,b)=>b.v-a.v);C.K=no?K.map(k=>Object.assign(k,{b:0})):K;
+  const a=rpTree('rpo',['Kitchen','Sales','Share','Change','Orders','Average order'],L,(t,R)=>rpTd([money(t.v),pctf(t.v/tt*100),no&&R.some(r=>r.p=='dine')?'—':rpCh(t.v,t.b,'cur',1)||(pv.length&&t.v?'new':'—'),n3(t.o),t.o?money(t.v/t.o):'—']));
+  let b='';if(chn()!='dine'){const O=scoreRows(c);if(O.length)b=`<div class="t3scroll"><table class="t3tb rpt nolong"><thead><tr>${['Outlet','Delivery sales','Marketing %','Prep time','Rating','Complaints per 100'].map((x,i)=>`<th scope="col"${i?'':' class="t3l"'}>${x}</th>`).join('')}</tr></thead><tbody>${O.map(o=>`<tr><th scope="row">${esc(o.l)}</th><td class="t3num">${money(o.s)}</td>${lcell(o.mk,pctf(o.mk),limv('mk'),limv('mk')+7)}${lcell(o.prep,o.prep==null?'—':o.prep.toFixed(1)+' min',limv('prep'),limv('prep')*1.33)}${lcell(o.rt,o.rt==null?'—':o.rt.toFixed(2),limv('rt'),limv('rt')-.2,1)}${lcell(o.cmp,o.cmp==null?'—':o.cmp.toFixed(2),limv('cmp'),limv('cmp')*1.8)}</tr>`).join('')}</tbody></table></div>`}
+  return rpBx('Sales by kitchen',a)+rpBx('Delivery service by outlet',b,'Green is within your limit, red is well past it.')},
+ men(C){const{ds,pv}=C,M=C.g('men','men');if(!M.length)return'';const no=C.ppn,tot=(ds,f)=>{const o={};if(ds.length)for(const r of mrowsFor(ds)){const k=f(r),x=o[k]=o[k]||{q:0,s:0};x.q+=r.qty;x.s+=r.sub}return o},f=r=>r.item,I=tot(ds,f),I0=no?{}:tot(pv,f),K=tot(ds,catOf),K0=no?{}:tot(pv,catOf),t=sm(Object.values(K).map(x=>x.s))||1,top=o=>Object.entries(o).sort((a,b)=>b[1].s-a[1].s);if(!Object.keys(I).length)return'';
+  const mv=Object.keys(Object.assign({},I,I0)).map(n=>({n,a:(I[n]||{s:0}).s,b:(I0[n]||{s:0}).s})).map(x=>Object.assign(x,{g:x.a-x.b})).sort((a,b)=>b.g-a.g),up=mv.filter(x=>x.g>0).slice(0,5),dn=mv.filter(x=>x.g<0).slice(-5).reverse(),hasP=Object.keys(I0).length,ml=(L,c)=>L.length?rpT(['Item','Sales','Before','Difference'],L.map(x=>rpR(esc(x.n),[money(x.a),x.b?money(x.b):'new',`<span class="${c}">${x.g>0?'+':'−'}${money(Math.abs(x.g))}</span>`]))):'<p class="t3empty">None.</p>';C.up=hasP?up[0]:null;C.top=top(I)[0];
+  return rpBx('Key figures',rpMet(M,C,no))+`<div class="rp2">${rpBx('Top 10 items',rpT(['Item','Sold','Sales','Change'],top(I).slice(0,10).map(([n,x])=>rpR(esc(n),[n3(x.q),money(x.s),rpCh(x.s,(I0[n]||{}).s,'cur',1)||(hasP?'new':'—')]))))}${rpBx('Top categories',rpT(['Category','Share','Sales','Change'],top(K).slice(0,10).map(([n,x])=>rpR(esc(n),[pctf(x.s/t*100),money(x.s),rpCh(x.s,(K0[n]||{}).s,'cur',1)||(hasP?'new':'—')]))))}</div>${hasP?`<div class="rp2">${rpBx('Rose the most',ml(up,'t3up'))}${rpBx('Fell the most',ml(dn,'t3dn'))}</div>`:''}<p class="rpnt">Item sales are from Petpooja bills, before discount.</p>`},
+ cus(C){const{ds,pv}=C,m=chn(),no=C.ppn,rt=C.g('sal','ops').filter(x=>/rating/i.test(x.l)),gu=C.g('cus','gu'),op=m=='dine'?C.g('sal','ops').filter(x=>/^(Items per bill|Through apps|Bills a day)$/.test(x.l)):[];let h='';
+  if(m!='dine'){h+=rpBx('Delivery kitchens',rpMet([...C.g('cus','kit'),...rt],C));const O=omF2().map(([k])=>crow(k,ds)).filter(Boolean),O0=pv.length?omF2().map(([k])=>crow(k,pv)).filter(Boolean):[],n=sm(O.map(o=>o.ord))||0,T1=CT.map(([l],i)=>({l,v:sm(O.map(o=>o.types[i]))||0,b:sm(O0.map(o=>o.types[i]))||0})).filter(x=>x.v||x.b).sort((a,b)=>b.v-a.v);
+   h+=`<div class="rp2">${rpBx('New and repeat customers',rpMet(C.g('cus','cus').filter(x=>x.fn),Object.assign({},C)))}${rpBx('Complaints by type',rpT(['Type','Complaints','Per 100 orders','Change'],T1.map(x=>rpR(x.l,[n3(x.v),n?(x.v/n*100).toFixed(2):'—',rpCh(x.v,x.b||null,'cur',-1)||'—']))))}</div>`}
+  if(m!='del'&&gu.length)h+=rpBx('Dine-in guests',rpMet([...gu,...op],C,no));
+  const Q=mealB(ds).M,Q0=pv.length&&!no?mealB(pv).M:null,qt=sm(Q.map(x=>x.n))||0,ML=qt?rpT(['Meal','Bills','Share','Sales','Change'],DPART.map((p,i)=>rpR(p[0],[n3(Q[i].n),pctf(Q[i].n/qt*100),money(Q[i].v),Q0?rpCh(Q[i].v,Q0[i].v,'cur',1)||'—':'—'],MEALC[i]))):'';
+  const P=m=='del'||!D.pp?null:oaPty(ds),P0=P&&pv.length&&!no?oaPty(pv):null,pt=P?sm(Object.values(P))||0:0,PT=pt?rpT(['Party','Guests','Share','Change'],DGP.map(([k])=>rpR(k,[n3(P[k]||0),pctf((P[k]||0)/pt*100),P0?rpCh(P[k]||0,P0[k],'cur',1)||'—':'—'],oaPtyC(k)))):'';
+  h+=`<div class="rp2">${rpBx('By meal',ML)}${rpBx('By party size',PT)}</div>`;
+  const rv=(a,b)=>(m=='all'?['del','dine']:[m]).flatMap(k=>olRevs(k,[a,b])).filter(x=>!x.ok||bOk(chn()=='all'&&!Object.keys(outletMap()).includes(x.ok)?DBRK:brandOf(x.ok))&&oOk(x.ok)),R=rv(C.p.a,C.p.b),R0=C.pv.length?rv(C.q.a,C.q.b):[];
+  if(R.length){const g={};for(const r of R)(g[r.p||'Other']=g[r.p||'Other']||[]).push(r);const line=(n,L,B)=>rpR(n,[n3(L.length),olAvg(L).toFixed(2)+'★',rpCh(olAvg(L),B.length?olAvg(B):null,'star',1)||'—',n3(L.filter(r=>r.r<=3).length),n3(L.filter(r=>!r.ans).length)]);C.rv=R.length;h+=rpBx('Reviews',rpT(['Where','Reviews','Average','Change','3 stars or less','Not answered'],[...Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([n,L])=>line(esc(n),L,R0.filter(r=>(r.p||'Other')==n))),Object.keys(g).length>1?line('<b>All</b>',R,R0):'']))}
+  return h.includes('<table')?h:''},
+ mkt(C){const G=C.X.mkt?C.X.mkt.G:[],mk=Object.assign({},C,{ds:C.all,pv:C.pv.length?udDays(C.q.a,C.q.b):[]}),sp=G.find(g=>g.k=='spend'),k=C.g('sal','mkt'),F=C.g('sal','fun');let h='';
+  if(sp)h+=rpBx('Ad spend',rpMet(sp.m,mk));if(k.length)h+=rpBx('Ads and discounts on '+(chn()=='dine'?'dine-in':'delivery')+' sales',rpMet(k,C,C.ppn&&chn()=='dine'));if(F.length)h+=rpBx(chn()=='dine'?'What the ads did':'From listing to order',rpMet(F,C));
+  const o={};for(const[t,s]of[['Ads_Google','google'],['Ads_Meta','meta']])for(const r of mkAds(t,s,C.all)){const x=o[s+(r.id||r.nm)]=o[s+(r.id||r.nm)]||{s,n:r.nm,rt:r.rt,sp:0,clk:0,res:0};x.sp+=r.sp;x.clk+=r.clk;x.res+=r.res}const A=Object.values(o).filter(x=>x.sp>0).sort((a,b)=>b.sp-a.sp);
+  if(A.length)h+=rpBx('Google and Meta campaigns',rpT(['Campaign','Spend','Clicks','Cost per click','Results'],A.slice(0,10).map(x=>rpR(esc(x.n),[money(x.sp),n3(Math.round(x.clk)),x.clk?money(x.sp/x.clk):'—',x.res?`${n3(Math.round(x.res))}<small>${esc(x.rt||'')}</small>`:'—'],MKC[x.s]))),A.length>10?`The 10 with the most spend, of ${A.length}.`:'');
+  for(const g of G.filter(g=>['ig','fb','gb'].includes(g.k)))h+=rpBx(g.n+(g.k=='gb'?' profile':''),rpMet(g.m.map(m=>g.k=='gb'?Object.assign({},m,{fn:d=>oaGbp(m.k.slice(2),d)}):m),mk),g.k=='gb'?'Google sends these by the month only.':g.k=='ig'&&oaSocE('ig')[0]>C.p.a&&oaSocE('ig')[0]!='9'?`The daily figures begin on ${t3short(oaSocE('ig')[0])}.`:'');
+  const st=xtState(['Ads_Google','Ads_Meta','Campaign_Map','Outlet Map','GBP Raw','IG Raw','Marketing Manual','Olly_Reviews','IG_Profile','FB_Page']);if(st.wait)C.wait=1;return h},
+ fin(C){const{ds,pv}=C;
+  if(!fnOk()){const a=mtot(mrows(ds,PS.filter(p=>D[p])));return a&&a.gs?rpBx('Delivery sales and costs',rpT(['Cost','Amount','Of gross'],[['Gross sales',a.gs],['Discounts',a.dg],['Commission',a.comm],['Ads',a.ads],['GST',a.gst],['<b>You keep</b>',a.kept]].map(([l,v])=>rpR(l,[money(v),pctf(pc3(v,a.gs))])))):''}
+  if(fcWait()){C.wait=1;return`<p class="t3empty" role="status">${FCW}</p>`}if(!FN.state)setTimeout(fnLoad,0);
+  const R=fcRows(ds);if(!R.length)return'';const R0=pv.length&&!C.ppn?fcRows(pv):[],same=R0.length&&fcSame(R,R0),t=fcSum(R),t0=fcSum(R0),oc=fcOc(R,ds),X=C.X.fin,M=X?X.G[0].m:[];C.kept=t.gs?[t.kept/t.gs*100,same&&t0.gs?t0.kept/t0.gs*100:null,t.kept]:null;
+  const cs=x=>[fnRs(x.gs),fnRs(-x.dg),fnRs(-x.gst),fnRs(-x.fee),fnRs(-x.ads),fnRs(-x.oth),`<b>${fnRs(x.kept)}</b>`,fcPc(x.kept,x.gs)],hd=['Gross sales','Discounts','GST','Platform fees','Ads','Complaints, other','You keep','Kept'],B=fcBy(R,'ch');
+  const CHT=rpT(['Channel',...hd],[...FCH.filter(([k])=>B[k]).map(([k,n])=>rpR(n,cs(fcSum(B[k])),FCC(k))),rpR('<b>Total</b>',cs(t))],'rpf');
+  const KT=rpTree('rpf',['Kitchen','Gross sales','You keep','Kept','Marketing spend',...(oc.L.length?['Running costs','Profit']:[])],R.map(r=>Object.assign({},r,{p:r.ch,v:r.gs})),(x,L)=>{const mk=fcMk(L),whole=L.every(r=>R.filter(q=>q.k==r.k).length==L.filter(q=>q.k==r.k).length),c=whole?sm([...new Set(L.map(r=>r.k))].map(k=>oc.o[k]||0))||0:null;return rpTd([fnRs(x.gs),`<b>${fnRs(x.kept)}</b>`,fcPc(x.kept,x.gs),mk==null?'—':mk.toFixed(1)+'%',...(oc.L.length?[c==null?'—':fnRs(c),c==null?'—':`<b class="${x.kept<c?'t3dn':''}">${fnRs(x.kept-c)}</b>`]:[])])},p=>FCHN[p]||p);
+  const OCT=oc.L.length?rpT(['Cost','Amount','Of gross'],[...oc.L.map(([l,v])=>rpR(esc(l),[fnRs(v),fcPc(v,t.gs)])),rpR('<b>All running costs</b>',[fnRs(oc.t),fcPc(oc.t,t.gs)]),rpR('<b>Profit after them</b>',[`<b>${fnRs(t.kept-oc.t)}</b>`,fcPc(t.kept-oc.t,t.gs)])]):'';
+  let CV='';try{const L=fnCover(`${C.p.a}|${C.p.b}`).filter(x=>x.s!='ok'&&x.t);if(L.length&&FN.Files.length)CV=rpT(['File','What is missing'],L.map(x=>`<tr><th scope="row">${esc(x.l)}</th><td class="t3l">${esc(String(x.t).replace(/<[^>]*>/g,''))}</td></tr>`),'rpv')}catch(e){console.error(e)}
+  const note=fcNote({act:fcAct(R),R});
+  return rpBx('What you kept',rpMet(M,C,!same),note)+rpBx('By channel',CHT)+rpBx('By kitchen',KT,'Marketing spend is discounts, platform fees and ads before GST, as a share of Swiggy and Zomato gross sales.')+`<div class="rp2">${rpBx('Running costs',OCT)}${rpBx('Files still missing',CV)}</div>`},
+ todo(C){const S=[];for(const[k,n]of[['sal','Sales'],['mkt','Marketing']])if(C.X[k])S.push({n,tab:C.X[k].tab,I:C.X[k].I||[]});const seen=new Set(),L=atAll(S).filter(x=>!seen.has(x.h)&&seen.add(x.h)).sort((a,b)=>(a.t=='bd'?0:1)-(b.t=='bd'?0:1)||(b.rt||0)-(a.rt||0)).slice(0,8),tx=s=>esc(new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.trim());
+  return L.length?`<ol class="rpl">${L.map(x=>`<li><b>${tx(x.h)}</b>${x.b?`<span>${tx(x.b)}</span>`:''}</li>`).join('')}</ol>`:''},
+ // a few sentences from the figures above
+ sum(C){if(C.v==null)return'<p class="t3empty">No sales in these dates.</p>';const L=[],g=C.b?chg(C.a,C.b):null,d=x=>`<span class="${Math.abs(x)<.5?'':x>0?'t3up':'t3dn'}">${Math.abs(x)<.5?'about the same as':`${Math.abs(x).toFixed(0)}% ${x>0?'up on':'down on'}`}</span>`,cat=C.t&&C.t.find(x=>x.k=='cat');
+  const big=`${esc(C.M[0].l)} ${/s$/.test(C.M[0].l)?'were':'was'} <span class="t3n">${money(C.v)}</span>${g==null?'.':cat&&C.M[0].cf?`. Without catering they were ${d(g)} ${C.cw}.`:`, ${d(g)} ${C.cw}.`}`;
+  if(C.best&&C.best.v)L.push(`${C.p.k=='w'?'The best day was '+WDL[wdx(C.B.find(b=>b.l==C.best.l).ds[0])]:C.p.k=='m'?'The best day was the '+ovNth(+C.best.l):'The best week began on '+C.best.l}, at ${money(C.best.v)}.`);
+  const mv=(C.t||[]).filter(x=>x.k!='cat').map(x=>({n:x.n,g:chg(x.v,((C.t0||[]).find(o=>o.k==x.k)||{}).v)})).filter(x=>x.g!=null);if(mv.length>1)L.push(mv.map(x=>`${esc(x.n)} ${Math.abs(x.g)<.5?'stayed the same':`${x.g>0?'rose':'fell'} ${Math.abs(x.g).toFixed(0)}%`}`).join(', ')+'.');
+  const K=C.K||[];if(K.length>1){const f=K.filter(k=>k.b>0).map(k=>({n:k.n,g:chg(k.v,k.b)})).sort((a,b)=>a.g-b.g)[0];L.push(`${esc(K[0].n)} sold the most, ${money(K[0].v)}.${f&&f.g<=-5?` ${esc(f.n)} fell ${Math.abs(f.g).toFixed(0)}%.`:''}`)}
+  if(C.tg)L.push(`Outlets with a target reached ${(C.tg[1]/C.tg[0]*100).toFixed(0)}% of it: ${money(C.tg[1])} of ${money(C.tg[0])}.`);
+  if(C.top)L.push(`${esc(C.top[0])} was the top item, at ${money(C.top[1].s)}.${C.up&&C.up.n!=C.top[0]?` ${esc(C.up.n)} grew the most, by ${money(C.up.g)}.`:''}`);
+  if(C.kept)L.push(`You kept ${fnRs(C.kept[2])}, ${C.kept[0].toFixed(1)}% of gross sales${C.kept[1]!=null?`, against ${C.kept[1].toFixed(1)}% before`:''}.`);
+  const sp=C.X.mkt&&C.X.mkt.G[0].m.find(m=>m.k=='t'),sv=sp&&sp.fn(C.all);if(sv)L.push(`Ads cost ${money(sv)}.`);
+  const ms=[];for(const p of t3ch()){if(p=='dine'||p=='ownly')continue;const H=new Set(dsFor(p)),n=C.all.filter(x=>!H.has(x));if(n.length)ms.push(`${NM[p]} has no figures for ${n.length==C.all.length?'these dates':n.length>4?n.length+' days':n.map(t3short).join(', ')}`)}
+  C.ms=ms;return`<p class="t3brief t3brief-s">${big}</p>${L.length?`<ul class="rpu">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${ms.length?`<p class="rpnt rpn">${ms.join('. ')}. The totals are without them.</p>`:''}`}};
+// ---------- the page ----------
+let RPC={k:'',C:null};
+const rpSet=(k,v)=>{V[k]=v;render()};
+function rpKind(k){if(V.rk!=k){V.rk=k;V.rw=''}render()}
+function repGoP(k){bPop('');V.rk=k;V.rw='';go3('rep')}
+const rpWho=()=>{const b=V.brand=='*m'?(V.bm||[]).map(x=>BRS[x]||x).join(' and '):V.brand!='all'?BRL[V.brand]||V.brand:'',o=V.outlet=='*m'?(V.om||[]).map(k=>outletMap()[k]||k).join(', '):V.outlet!='all'?tgOuts()[V.outlet]||V.outlet:'';return o||b||rname()};
+const rpChn=()=>catOn()?'Catering':chNm()||(chn()=='all'?'Delivery, dine-in and catering':chn()=='del'?'Delivery':dnpCur()?'Dine-in, '+dnpCur():'Dine-in');
+function rpPrint(){const t=document.title,c=RPC.C;document.title=c?`${rpWho()} ${RPK[c.p.k][0].toLowerCase()} report, ${c.p.l}`.replace(/[\/\\:]/g,'-'):t;const b=()=>{document.title=t;removeEventListener('afterprint',b)};addEventListener('afterprint',b);window.print();setTimeout(b,60000)}
+repPage=function(){try{dvLoad()}catch(e){}if(!FID.s)return'<div class="c empty">Net Sales is not mapped yet.</div>';const B=t3base(),k=rpK();if(!B.length)return'<div class="c empty">No sales loaded yet.</div>';
+ const L=rpList(k,B),p=L.find(x=>x.id==V.rw)||L.find(x=>!x.sofar&&!x.late)||L[0],y0=rpPrev(p,B.filter(d=>d<=p.b).at(-1),1).a>=B[0];if(V.rcm=='y'&&!y0)V.rcm='';
+ if(fnOk()&&typeof AUTH!='undefined'&&AUTH&&!FN.state)setTimeout(fnLoad,0);xtState(['Ads_Google','Ads_Meta','Campaign_Map','Outlet Map','GBP Raw','IG Raw','Marketing Manual','Olly_Reviews','IG_Profile','FB_Page']);
+ const key=[oaSig(),p.id,k,V.rcm,cday(),FN.state,FN.Files.length,JSON.stringify([ADJ.tg,ADJ.al,ADJ.ocm,ADJ.oc,ADJ.kit,ADJ.th]),isPhone()].join('~');let C=RPC.k==key?RPC.C:null,er='';if(!C)try{C=rpBuild(p,B);RPC={k:key,C}}catch(e){console.error(e);er=1;try{safeLog(e,'report')}catch(x){}}
+ const off=V.rx||{},S=C?RPS.filter(([s])=>C.S[s]):[],bs=brList(),om=Object.entries(tgOuts()).filter(([o])=>bOk(brandOf(o))),
+ ctl=`<div class="rpk no-print"><div class="t3repc"><div class="t3chips" role="group" aria-label="Report">${Object.entries(RPK).map(([x,[n]])=>`<button type="button" class="${x==k?'on':''}" aria-pressed="${x==k}" onclick="rpKind('${x}')">${n}</button>`).join('')}</div>
+  <label class="t3inl">${RPK[k][1]} <select onchange="rpSet('rw',this.value)">${L.map(x=>`<option value="${x.id}" ${x.id==p.id?'selected':''}>${esc(x.l)}${x.sofar?' (so far)':x.late?' (part)':''}</option>`).join('')}</select></label>
+  <label class="t3inl">Compare with <select onchange="rpSet('rcm',this.value)"><option value="">${RPK[k][2]}</option>${y0?`<option value="y" ${V.rcm=='y'?'selected':''}>the same ${RPK[k][1].toLowerCase()} last year</option>`:''}</select></label>
+  <button type="button" class="t3btn" onclick="rpPrint()">Print or save as PDF</button></div>
+  <div class="t3repc">${bs.length>1?`<div class="t3chips" role="group" aria-label="Brand">${['all',...bs].map(x=>`<button type="button" class="${(x=='all'?V.brand=='all':V.brand!='all'&&bOk(x))?'on':''}" aria-pressed="${x=='all'?V.brand=='all':V.brand!='all'&&bOk(x)}" onclick="V.brand='${x}';V.outlet='all';render()">${x=='all'?'All brands':esc(BRS[x]||x)}</button>`).join('')}</div>`:'<div class="t3chips" role="group" aria-label="Brand"></div>'}
+  ${om.length>1?`<label class="t3inl">Outlet <select onchange="V.outlet=this.value;render()"><option value="all">All outlets</option>${V.outlet=='*m'?'<option value="*m" selected>Several</option>':''}${om.map(([o,l])=>`<option value="${esc(o)}" ${V.outlet==o?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`:''}</div>
+  ${S.length>1?`<div class="rpx" role="group" aria-label="Sections in the report"><span>Sections</span>${S.map(([s,n])=>`<button type="button" aria-pressed="${!off[s]}" onclick="V.rx=Object.assign({},V.rx,{${s}:${off[s]?0:1}});render()">${n}</button>`).join('')}</div>`:''}${C&&C.wait?'<p class="t3sub" role="status">Some sheets are still opening. The report fills in by itself.</p>':''}</div>`;
+ const h=er?'<p class="t3empty">The report could not be made for these dates. Try another period.</p>':`<article class="t3rep rpa"><header><p class="t3mut">${RPK[k][0]} report</p><h1>${esc(rpWho())}</h1><p class="t3rd">${k=='w'?`${t3long(p.a)} to ${t3long(p.b)}`:esc(p.l)}${p.sofar?`, ${C.all.length} days so far`:p.late?`, from ${t3short(B[0])}`:''}</p><p class="t3mut">${esc(rpChn())}. ${C.pv.length?`Compared with ${t3short(C.q.a)} to ${t3short(C.q.b)}${V.rcm=='y'?' '+C.q.b.slice(0,4):''}${C.ppn&&chn()!='del'?'. Petpooja begins later than that, so dine-in and menu figures have no change':''}.`:'There are no earlier figures to compare with.'}</p></header>
+ ${S.filter(([s])=>!off[s]).map(([s,n])=>`<section class="rpg" id="rp-${s}">${s=='sum'?'':`<h2>${n}</h2>`}${C.S[s]}</section>`).join('')||'<p class="t3empty">Turn on at least one section.</p>'}
+ <footer class="t3mut">Made ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}. Sales are before GST.</footer></article>`;
+ return`<div class="t3">${pageHd('Reports','Weekly, monthly or quarterly, ready to print or save as PDF.')}${ctl}${h}</div>`};
+setTimeout(()=>{if(V.tab=='rep')render()},0);
+// paper is white: a page printed in dark mode, from the button or with Ctrl P, uses the light colours and goes back afterwards
+{let was;const R=document.documentElement;addEventListener('beforeprint',()=>{if(was===undefined&&bDark()){was=R.dataset.theme||'';R.dataset.theme='light'}});addEventListener('afterprint',()=>{if(was===undefined)return;if(was)R.dataset.theme=was;else delete R.dataset.theme;was=undefined})}
+
 // ===== Speed, part 3 (29 Dec 2026): made for years of files. Owner: "Tab switching is slow and finance tabs are particularly slow" =====
 // Loaded last. Three ideas: pick lines by day instead of reading every line, keep a page's heavy lists until something they
 // depend on changes, and get the slow first looks ready while nobody is tapping. HANDOVER.md, "Speed, two years of files".
 // what the one-page layout alone uses: it never changes the older lists and cards underneath
-const P3SKIP={oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,oac:1,oacm:1,oapl:1,dgp:1,ovp:1,ovl:1,ovf:1,ovc:1,chw:1};
+const P3SKIP={rk:1,rw:1,rcm:1,rx:1,oam:1,oag:1,oat:1,oau:1,oad:1,oaf:1,oal:1,oap:1,oaall:1,oaab:1,oaw:1,oab:1,oac:1,oacm:1,oapl:1,dgp:1,ovp:1,ovl:1,ovf:1,ovc:1,chw:1};
 const p3V=()=>{const v={};for(const x in V)if(!P3SKIP[x])v[x]=V[x];return chn()+chW()+'|'+dnpCur()+'|'+cday()+JSON.stringify(v)};
 const p3Xt=(...n)=>n.map(k=>pfId(XT[k])).join('.');
 // ---- lists of bill lines ----
@@ -12324,7 +12459,7 @@ function p3Go(){if(document.hidden||SYNC.busy||HMP||Date.now()-P3W.tap<700)retur
   window.requestIdleCallback?requestIdleCallback(run,{timeout:3000}):run()}
 {const _r=render;render=function(){const o=_r.apply(this,arguments);p3Soon(900);return o}}
 </script><script>
-window.APPV='20261231-1104-2fc1186';
+window.APPV='20270101-0827-176e72d';
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // a newer version published while the app was open: offer a reload
 (function(){let shown=0,last=0;async function chk(){if(shown||Date.now()-last<15000||!isSecureContext)return;last=Date.now();
